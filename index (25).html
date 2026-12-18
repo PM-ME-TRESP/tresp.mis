@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script>window.HUB_API = "https://script.google.com/macros/s/AKfycbz3IHzZzN0-LBem_uQdL05xsCpX9kwgmKM-jkWS2kpEdzeoaAFQRJRbG_Xdran9b8y-/exec";</script>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRESP MIS – Main Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Poppins:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+:root{--g1:#4338ca;--g2:#5b4fe0;--ink:#1f1d33;--muted:#636179;--line:#e3e1f6;--bg:#f6f6fd;--r:16px;
+  --grad:linear-gradient(120deg,#4338ca 0%,#5b4fe0 50%,#7c6cf0 100%);--hgrad:linear-gradient(120deg,#d9d6fa 0%,#ebeafd 55%,#dde6fb 100%);
+  --shadow:0 2px 6px rgba(59,50,176,.06),0 10px 28px rgba(59,50,176,.08);
+   
+  --c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--s-ec:#257de0;--s-wc:#f47230;--s-one:#1b64be;--q1:#84b9f3;--q2:#338ced;--q3:#1b64be;--q4:#0e3d7e;--fail:#c2410c;--grid:#e7e7e7;--axis:#c2c2c2;--ink2:#666}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 500px at 100% -10%,#e4e2fb 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#e6ecfb 0,transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
+button,input,select,textarea{font:inherit}
+header{background:var(--hgrad);color:#262068;display:flex;align-items:center;gap:12px;padding:12px 22px;border-bottom:1px solid #cfcbf3;box-shadow:0 3px 12px rgba(59,50,176,.12);flex-wrap:wrap}
+header h1{margin:0;font-size:20px} header .sub{font-size:12px;color:#5a5690} header .sp{flex:1}
+.btn{background:var(--grad);color:#fff;border:0;border-radius:10px;padding:8px 15px;cursor:pointer;font-weight:600;box-shadow:0 3px 10px rgba(67,56,202,.25);text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}
+.btn.sec{background:#fff;color:#3a31b0;border:1.5px solid #b2acf0;box-shadow:none}
+.btn.sm{padding:4px 10px;font-size:12.5px} .btn:disabled{opacity:.5}
+main{max-width:1320px;margin:0 auto;padding:18px 22px 40px}
+h2{margin:0 0 4px;font-size:21px;color:#29226e} h3{margin:0 0 8px;font-size:16px;color:#29226e}
+.muted{color:var(--muted)} .small{font-size:12px}
+.tabs{position:sticky;top:0;z-index:20;background:rgba(246,246,253,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:1320px;margin:0 auto;padding:8px 22px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tabs a{padding:7px 14px;border-radius:20px;background:#fff;border:1.5px solid #cfcbf3;color:#3a31b0;cursor:pointer;font-weight:600;font-size:13px;text-decoration:none}
+.tabs a.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(67,56,202,.25)}
+.tabs select{border:1.5px solid #b2acf0;border-radius:20px;padding:6px 12px;font-weight:600;color:#29226e;background:#fff}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin:12px 0 18px}
+.k{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);border-top:4px solid var(--c,#4338ca)}
+.k b{display:block;font-size:22px;color:#29226e;line-height:1.2} .k span{font-size:12px;color:var(--muted)} .k em{display:block;font-style:normal;font-size:11.5px;color:var(--c,#1f9d63);font-weight:600;margin-top:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.tile{--c:#4338ca;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.tile .top{display:flex;gap:12px;align-items:center;padding:16px 16px 8px;border-top:6px solid var(--c)}
+.tile .ic{width:48px;height:48px;border-radius:13px;background:var(--c);display:flex;align-items:center;justify-content:center;font-size:25px;flex-shrink:0}
+.tile h3{margin:0;font-size:17px;color:var(--ink)} .tile .d{font-size:12px;color:var(--muted);margin-top:2px}
+.tile .figs{padding:4px 16px 8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;align-content:start}
+.tile .f{background:#f7f7fd;border-radius:10px;padding:7px 10px}
+.tile .f b{display:block;font-size:16px;color:#29226e} .tile .f span{font-size:11.5px;color:var(--muted)}
+.tile .f.err b{color:#b45309;font-size:12px}
+.tile .act{display:flex;gap:8px;padding:10px 16px 14px;flex-wrap:wrap;align-items:center;border-top:1px dashed var(--line)}
+.tile .act .btn{background:var(--c);box-shadow:none}
+.tile .act .btn.sec{background:#fff;color:var(--c);border-color:var(--c)}
+.tile .when{margin-left:auto;font-size:11px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.card .hd h3{margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px} .grid2>.card{margin-bottom:0}
+.note{background:#fff7e6;border:1px solid #f7d28e;border-left:5px solid #f59e0b;border-radius:10px;padding:10px 13px;margin:10px 0;font-size:13px}
+.note.err{background:#fff0f1;border-color:#f5b5bb;border-left-color:#c0262d} .note.ok{background:#eafaf1;border-color:#a7e3c0;border-left-color:#16a34a}
+.note.info{background:#eef6ff;border-color:#bcd7f5;border-left-color:#257de0}
+input,select,textarea{border:1px solid #d4d1f0;border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#eceafc;color:#29226e;white-space:nowrap;position:sticky;top:0;cursor:pointer;user-select:none}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:700;background:#f4f3fd;border-top:2px solid #cfcbf3}
+tr.click{cursor:pointer} tr.click:hover td{background:#f6f5fe}
+td input,td select{width:100%;padding:5px 7px;font-size:12.5px}
+.tbl{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px}
+.bar{display:inline-block;height:7px;border-radius:4px;background:var(--s-one);vertical-align:middle;margin-right:6px}
+.hide{display:none!important}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;padding:11px 18px;border-radius:12px;display:none;z-index:99;font-weight:600}
+.loading{position:fixed;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#4338ca,#b8b1f6,#4338ca);background-size:200% 4px;animation:mv 1s linear infinite;display:none;z-index:100}
+@keyframes mv{to{background-position:200px 0}}
+svg.ch{width:100%;height:auto;display:block;overflow:visible}
+svg.ch text{font:11px "Segoe UI",Roboto,Arial,sans-serif;fill:var(--ink2)}
+svg.ch [data-tip]:hover{opacity:.8}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:2px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+#tip{position:fixed;pointer-events:none;background:#1f1d33;color:#fff;font-size:12px;padding:7px 10px;border-radius:8px;z-index:200;display:none;max-width:280px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.modal{position:fixed;inset:0;background:rgba(30,25,70,.35);display:flex;align-items:center;justify-content:center;z-index:150}
+.modal .box{background:#fff;border-radius:16px;padding:22px 24px;width:min(380px,92vw);box-shadow:0 20px 50px rgba(59,50,176,.3)}
+.modal input{width:100%;margin-bottom:10px}
+.row2{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.row2 label{width:150px}.row2 input{flex:1;min-width:240px;font-family:monospace;font-size:12px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600;background:#eef6ff;color:#1b64be}
+.pill.ok{background:#e6f7ee;color:#15803d}.pill.no{background:#fff4e5;color:#b45309}
+#fbar{padding-top:0;gap:8px;align-items:flex-end}
+.fl{display:inline-flex;flex-direction:column;font-size:11px;color:var(--muted);gap:2px}
+.fl select{border-radius:9px;padding:5px 8px;font-size:12.5px;max-width:190px;border:1.5px solid #cfcbf3;color:#29226e;font-weight:600}
+.anbar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.finds{display:flex;flex-direction:column;gap:8px}
+.find{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:10px;background:#f7f7fd;border-left:4px solid #b2acf0;font-size:13.5px}
+.find.bad{border-left-color:#c2410c;background:#fff6f1}.find.warn{border-left-color:#f59e0b;background:#fffaf0}.find.info{border-left-color:#257de0;background:#f3f8ff}
+.find a{cursor:pointer;color:#3a31b0;font-weight:600;white-space:nowrap}
+table.heat td{border:2px solid #fff}
+footer{max-width:1320px;margin:0 auto;padding:0 22px 30px;font-size:12px;color:var(--muted)}
+@media(max-width:860px){main{padding:12px}.grid2{grid-template-columns:1fr}header .sub{display:none}}
+
+ 
+body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(1100px 520px at 105% -5%,#e7e3ff 0,transparent 60%),radial-gradient(900px 600px at -10% 100%,#e4f0ff 0,transparent 60%),#f5f5fc}
+h1,h2,h3,.k b,.tile h3,.tile .f b{font-family:Poppins,Inter,sans-serif;letter-spacing:-.2px}
+header{position:relative;overflow:hidden;color:#fff;padding:22px 28px 26px;border:0;box-shadow:none;
+  background:radial-gradient(600px 240px at 85% -40%,rgba(167,139,250,.55),transparent 70%),radial-gradient(500px 260px at 10% 140%,rgba(56,189,248,.35),transparent 70%),linear-gradient(120deg,#1e1b4b 0%,#312e81 45%,#5b21b6 100%)}
+header::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:18px 18px;pointer-events:none}
+header>*{position:relative;z-index:1}
+header .logo{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+header .eyebrow{font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;color:#c7d2fe;font-weight:600}
+header h1{font-size:28px;font-weight:800;color:#fff;line-height:1.15;background:linear-gradient(90deg,#fff,#ddd6fe);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+header .sub{color:#c4b5fd;font-size:12.5px;margin-top:2px}
+header .btn.sec{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px)}
+header .btn.sec:hover{background:rgba(255,255,255,.22)}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#e0e7ff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);padding:6px 12px;border-radius:20px}
+.live i{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.tabs{background:linear-gradient(120deg,#1e1b4b 0%,#312e81 45%,#5b21b6 100%);border:0;box-shadow:0 8px 22px rgba(30,27,75,.25)}
+.tabs .in#tabs{padding:6px 22px 10px}
+.tabs a{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#e0e7ff;font-weight:600}
+.tabs a:hover{background:rgba(255,255,255,.16);color:#fff}
+.tabs a.on{background:#fff;color:#3730a3;border-color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+#fbar{background:#fff;max-width:none;padding:10px 22px 12px;border-bottom:1px solid #e6e4f7;justify-content:center}
+.fl span{color:#6b6895;font-weight:600;text-transform:uppercase;letter-spacing:.5px;font-size:10px}
+.fl select{border:1.5px solid #dcd8f7;color:#312e81;background:#faf9ff}
+main{padding-top:24px}
+h2{font-size:24px;font-weight:700;color:#1e1b4b;position:relative;padding-bottom:6px}
+h2::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:4px;border-radius:4px;background:linear-gradient(90deg,#4f46e5,#a855f7,#38bdf8)}
+h3{color:#262163}
+.card{border-radius:18px;border:1px solid #ebe9fa;box-shadow:0 1px 2px rgba(30,27,75,.04),0 12px 32px rgba(49,46,129,.07)}
+.k{position:relative;overflow:hidden;border-radius:16px;border:1px solid #ebe9fa;border-top:0;padding:16px 16px 14px;box-shadow:0 1px 2px rgba(30,27,75,.04),0 10px 26px rgba(49,46,129,.07);transition:transform .15s,box-shadow .15s}
+.k::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:linear-gradient(90deg,var(--c,#4338ca),color-mix(in srgb,var(--c,#4338ca) 45%,#fff))}
+.k::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c,#4338ca) 16%,transparent),transparent 70%)}
+.k:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(49,46,129,.13)}
+.k b{font-size:26px;font-weight:700;color:color-mix(in srgb,var(--c,#4338ca) 70%,#14122e)}
+.k span{font-size:12.5px;color:#55537a;font-weight:500}
+.tile{border-radius:20px;border:1px solid #ebe9fa;box-shadow:0 1px 2px rgba(30,27,75,.04),0 14px 34px rgba(49,46,129,.08);transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 20px 40px rgba(49,46,129,.14)}
+.tile .top{border-top:0;padding:18px 18px 12px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,#fff) 0%,#fff 70%)}
+.tile .ic{width:52px;height:52px;border-radius:15px;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff));box-shadow:0 8px 18px color-mix(in srgb,var(--c) 35%,transparent)}
+.tile .f{background:color-mix(in srgb,var(--c) 6%,#fff);border:1px solid color-mix(in srgb,var(--c) 12%,#fff);border-radius:12px}
+.tile .f b{color:color-mix(in srgb,var(--c) 65%,#14122e)}
+th{background:#f0eefe;color:#312e81}
+.tbl{border-radius:12px}
+footer{text-align:center;padding:10px 22px 34px;color:#7a77a0}
+@media(max-width:860px){header{padding:16px}header h1{font-size:22px}.live{display:none}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading"></div><div id="toast"></div><div id="tip"></div>
+<header>
+  <div class="logo">📊</div>
+  <div><div class="eyebrow">TRESP MIS · Tripura</div><h1>Main Dashboard</h1><div class="sub">Producer Groups · CMTC · VGF · Finance · CSP — one live view, open to all</div></div>
+  <div class="sp"></div>
+  <span class="live"><i></i><span id="asof"></span></span>
+  <button class="btn sec sm" onclick="load(true)" title="Read the latest figures now">↻ Refresh</button>
+  <button class="btn sec sm" onclick="xlAll()" title="Every table on this dashboard in one Excel file">⬇️ Excel – all</button>
+  <button class="btn sec sm" onclick="admin()" title="Settings – Admin login needed">⚙️ Admin</button>
+</header>
+<nav class="tabs"><div class="in" id="tabs"></div><div class="in fbar" id="fbar"></div></nav>
+<main id="main"><p class="muted">Loading the latest figures…</p></main>
+<footer>Read-only view of totals. To enter or change data, use <b>Open app</b> – each app asks for its own login.</footer>
+<script>
+ 
+let D = null, TAB = 'home', DIST = '', TOKEN = null, SET = null;
+try { TOKEN = sessionStorage.getItem('hubTok'); } catch (e) {}
+const $ = id => document.getElementById(id);
+const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => +v || 0;
+const fmt = n => Math.round(num(n)).toLocaleString('en-IN');
+const rs = n => { n = num(n); const a = Math.abs(n); if (a >= 1e7) return '₹' + (n / 1e7).toFixed(2) + ' Cr'; if (a >= 1e5) return '₹' + (n / 1e5).toFixed(2) + ' L'; return '₹' + fmt(n); };
+const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
+const pcs = (a, b) => b ? pc(a, b) + '%' : '–';
+const sum = (rows, k) => rows.reduce((a, r) => a + num(typeof k === 'function' ? k(r) : r[k]), 0);
+const place = v => String(v || '').toLowerCase().replace(/\b(district|tripura|block|dpmu)\b/g, ' ').replace(/[^a-z]/g, '');
+let busy = 0;
+function call(fn, ...a) {
+  busy++; $('loading').style.display = 'block';
+  if (window.HUB_API) {   
+    const done = () => { if (!--busy) $('loading').style.display = 'none'; };
+    if (fn !== 'hubPublic') { done(); return Promise.reject(new Error('Settings open on the Google page of the dashboard.')); }
+    return fetch(window.HUB_API + '?api=public' + (a[0] ? '&refresh=1' : '') + '&t=' + Date.now())
+      .then(r => r.json()).then(o => { done(); if (o && o.error) throw new Error(o.error.replace(/^.*SETUP:\s*/, '')); return o; })
+      .catch(e => { done(); throw new Error(/fetch|network/i.test(e.message) ? 'Could not reach the dashboard\'s data link. Check your internet connection, and that the Google deployment is open to "Anyone".' : e.message); });
+  }
+  return new Promise((res, rej) => google.script.run.withSuccessHandler(v => { if (!--busy) $('loading').style.display = 'none'; res(v); })
+    .withFailureHandler(e => { if (!--busy) $('loading').style.display = 'none'; const m = (e && e.message) || String(e);
+      if (m.indexOf('SESSION:') >= 0) { TOKEN = null; try { sessionStorage.removeItem('hubTok'); } catch (x) {} }
+      rej(new Error(m.replace(/^.*(SETUP|SESSION):\s*/, ''))); })[fn](...a));
+}
+function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3500); }
+
+ 
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest && e.target.closest('[data-tip]'), tip = $('tip');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.innerHTML = t.getAttribute('data-tip'); tip.style.display = 'block';
+  const w = tip.offsetWidth; tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+});
+
+ 
+function load(refresh) {
+  call('hubPublic', !!refresh).then(d => { D = d; prep(); draw(); if (refresh) toast('Latest figures loaded'); })
+    .catch(e => { $('main').innerHTML = '<div class="note err">' + esc(e.message) + '</div>'; });
+}
+let PGALL = [], PGB = [], CM = [], VG = [], DISTS = [], BLK = '';
+
+const FL = { pg: {}, cmtc: {}, vgf: {}, fin: {}, csp: {} };
+const GRADES = ['A', 'B', 'C', 'Fail'];
+const AWC = ['Proposal received', 'At CLF', 'At Block', 'At DPMU / DMMU', 'Sanctioned', 'Money at CLF', 'Money at PG'];
+const awcOn = () => D.pg && D.pg.hasAwc;
+function prep() {
+  const pg = D.pg && !D.pg.error && D.pg.cols ? D.pg : { cols: [], rows: [] };
+  PGALL = pg.rows.map(a => {
+    const o = {}; pg.cols.forEach((c, i) => o[c] = a[i]);
+    o.pgs = o.defunct ? 0 : 1;
+    GRADES.forEach(g => o[g] = !o.defunct && o.graded && o.grade === g ? 1 : 0);
+    o.ecStage = o.ecGiven ? 'Released' : o.ecSanc ? 'Sanctioned, not released' : 'Not sanctioned';
+    o.wcStage = o.wcGiven ? 'Released' : o.wcSanc ? 'Sanctioned, not released' : 'Not sanctioned';
+    o.gradeL = o.graded ? o.grade : 'Not graded';
+    o.statusL = o.active ? 'Active' : 'Inactive';
+    o.awcL = o.awcStage || 'Not proposed';
+    o.sizeL = o.members <= 10 ? '1–10' : o.members <= 20 ? '11–20' : o.members <= 30 ? '21–30' : o.members <= 50 ? '31–50' : '51+';
+    return o;
+  });
+  const c = D.apps && D.apps.cmtc, v = D.apps && D.apps.vgf;
+  CM = c && c.ok && c.rows ? c.rows : [];
+  VG = v && v.ok && v.rows ? v.rows : [];
+  
+  const m = {};
+  PGALL.forEach(b => { if (b.district && !m[place(b.district)]) m[place(b.district)] = b.district; });
+  CM.concat(VG).concat(D.csp && D.csp.rows || []).forEach(r => { if (r.district && !m[place(r.district)]) m[place(r.district)] = r.district; });
+  DISTS = Object.keys(m).map(k => ({ k: k, name: m[k] })).sort((a, b) => a.name.localeCompare(b.name));
+  if (DIST && !m[DIST]) DIST = '';
+  applyPG();
+  $('asof').textContent = 'Figures as of ' + D.asOf;
+}
+
+function pgPass(r) {
+  const f = FL.pg;
+  return (!f.commodity || r.commodity === f.commodity) && (!f.grade || r.gradeL === f.grade) && (!f.ec || r.ecStage === f.ec) && (!f.wc || r.wcStage === f.wc) &&
+    (!f.status || r.statusL === f.status) && (!f.act || (f.act === 'Yes' ? r.act : !r.act)) && (!f.vgf || (f.vgf === 'Yes' ? r.vgfSanc : !r.vgfSanc)) &&
+    (!f.size || r.sizeL === f.size) && (!f.dpmu || r.dpmu === f.dpmu) && (!f.awc || r.awcL === f.awc);
+}
+function applyPG() { PGB = PGALL.filter(r => !r.defunct && pgPass(r)); }
+const pgDefunct = () => PGALL.filter(r => r.defunct && inD(r) && pgPass(r)).length;
+const inD = r => (!DIST || place(r.district) === DIST) && (!BLK || place(r.block) === BLK);
+const distLabel = r => (DISTS.find(d => d.k === place(r.district)) || {}).name || r.district;
+const areaOf = r => BLK ? (r.clf || r.block) : DIST ? r.block : distLabel(r);      
+const aw = () => BLK ? 'CLF' : areaWord().toLowerCase();
+const areaWord = () => BLK ? 'CLF' : DIST ? 'Block' : 'District';
+const distName = () => BLK ? blockName() + ' block' : DIST ? (DISTS.find(d => d.k === DIST) || {}).name : 'All Tripura';
+function blockName() { const r = PGALL.concat(CM, VG, D.csp && D.csp.rows || []).find(x => place(x.block) === BLK); return r ? r.block : BLK; }
+function blocksOf(dk) {
+  const m = {}; PGALL.concat(CM, VG, D.csp && D.csp.rows || []).forEach(r => { if (place(r.district) === dk && r.block && !m[place(r.block)]) m[place(r.block)] = r.block; });
+  return Object.keys(m).map(k => ({ k: k, name: m[k] })).sort((a, b) => a.name.localeCompare(b.name));
+}
+function groupBy(rows, keyFn) {
+  if (typeof keyFn === 'string') { const kk = keyFn; keyFn = r => r[kk]; }
+  const o = {}; rows.forEach(r => { const k = keyFn(r) || '(not given)'; const p = place(k) || k; (o[p] = o[p] || { name: k, rows: [] }).rows.push(r); });
+  return Object.keys(o).map(k => o[k]).sort((a, b) => a.name.localeCompare(b.name));
+}
+const uniq = (rows, k) => rows.map(r => typeof k === 'function' ? k(r) : r[k]).filter((x, i, a) => x !== '' && x !== undefined && x !== null && a.indexOf(x) === i).sort();
+
+ 
+const tileOf = k => (D.tiles || []).find(t => t.key === k);
+function tabsList() {
+  const t = [['home', '🏠 Overview'], ['insights', '💡 Key findings']];
+  (D.tiles || []).forEach(x => t.push([x.key, (x.icon || '📁') + ' ' + x.name + '']));
+  if (!tileOf('pg')) t.splice(2, 0, ['pg', '📋 PG Database']);
+  t.push(['analyse', '🧮 Analyse']);
+  return t;
+}
+function fsel(label, val, opts, on, all) {
+  return '<label class="fl"><span>' + esc(label) + '</span><select onchange="' + on + '">' + '<option value="">' + esc(all || 'All') + '</option>' +
+    opts.map(o => { const v = typeof o === 'object' ? o.k : o, n = typeof o === 'object' ? o.name : o; return '<option value="' + esc(v) + '"' + (String(v) === String(val) ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>';
+}
+function setF(sys, k, v) { FL[sys][k] = v; if (sys === 'pg') applyPG(); draw(); }
+function clearF() { DIST = ''; BLK = ''; Object.keys(FL).forEach(k => FL[k] = {}); applyPG(); draw(); }
+function filterBar() {
+  let h = fsel('District', DIST, DISTS, "DIST=this.value;BLK='';draw()", 'All Tripura');
+  if (DIST) h += fsel('Block', BLK, blocksOf(DIST), 'BLK=this.value;draw()', 'All blocks');
+  const pgT = ['pg', 'analyse', 'insights', 'home'].indexOf(TAB) >= 0;
+  if (pgT) {
+    const base = PGALL.filter(r => !r.defunct);
+    h += fsel('Commodity', FL.pg.commodity, uniq(base, 'commodity'), "setF('pg','commodity',this.value)") +
+      fsel('Grade', FL.pg.grade, GRADES.concat(['Not graded']), "setF('pg','grade',this.value)") +
+      fsel('EC', FL.pg.ec, ['Released', 'Sanctioned, not released', 'Not sanctioned'], "setF('pg','ec',this.value)") +
+      fsel('WC', FL.pg.wc, ['Released', 'Sanctioned, not released', 'Not sanctioned'], "setF('pg','wc',this.value)") +
+      fsel('VGF', FL.pg.vgf, ['Yes', 'No'], "setF('pg','vgf',this.value)", 'Any') + fsel('Activity started', FL.pg.act, ['Yes', 'No'], "setF('pg','act',this.value)", 'Any') +
+      fsel('PG status', FL.pg.status, ['Active', 'Inactive'], "setF('pg','status',this.value)") + fsel('PG size (members)', FL.pg.size, ['1–10', '11–20', '21–30', '31–50', '51+'], "setF('pg','size',this.value)") +
+      (awcOn() ? fsel('Additional ₹3 lakh WC', FL.pg.awc, ['Not proposed'].concat(AWC), "setF('pg','awc',this.value)") : '');
+  }
+  if (TAB === 'cmtc' || TAB === 'analyse') h += fsel('CMTC status', FL.cmtc.status, uniq(CM, 'status'), "setF('cmtc','status',this.value)");
+  if (TAB === 'vgf' || TAB === 'analyse') h += fsel('VGF received', FL.vgf.recv, ['Yes', 'No'], "setF('vgf','recv',this.value)", 'Any') + fsel('MCLF', FL.vgf.mclf, ['Yes', 'No'], "setF('vgf','mclf',this.value)", 'Any');
+  const on = DIST || BLK || Object.keys(FL).some(s => Object.keys(FL[s]).some(k => FL[s][k]));
+  const pgOn = Object.keys(FL.pg).some(k => FL.pg[k]);
+  return h + (on ? '<button class="btn sec sm" onclick="clearF()">✕ Clear filters</button>' : '') +
+    (pgOn && !pgT ? '<span class="pill no">PG filters are on</span>' : '');
+}
+const cmF = () => CM.filter(r => inD(r) && (!FL.cmtc.status || r.status === FL.cmtc.status));
+const vgF = () => VG.filter(r => inD(r) && (!FL.vgf.recv || (FL.vgf.recv === 'Yes' ? num(r.totalReceived) > 0 : !num(r.totalReceived))) && (!FL.vgf.mclf || String(r.mclf || 'No') === FL.vgf.mclf));
+function draw() {
+  $('tabs').innerHTML = tabsList().map(t => '<a class="' + (TAB === t[0] ? 'on' : '') + '" onclick="go(\'' + t[0] + '\')">' + esc(t[1]) + '</a>').join('');
+  $('fbar').innerHTML = filterBar();
+  TBL = {};
+  const f = { home: vHome, insights: vInsights, analyse: vAnalyse, pg: vPG, cmtc: vCMTC, vgf: vVGF, fin: vFin, csp: vCSP }[TAB] || (() => vOther(TAB));
+  let h = '';
+  try { h = f(); } catch (e) { h = '<div class="note err">Could not draw this page: ' + esc(e.message) + '</div>'; console.error(e); }
+  $('main').innerHTML = h;
+}
+
+function pgOpenUrl() {
+  const t = tileOf('pg'); if (!t || !t.appUrl) return '';
+  return t.appUrl + (t.appUrl.indexOf('?') >= 0 ? '&' : '?') + 'guest=1' + (D.selfUrl ? '&hub=' + encodeURIComponent(D.selfUrl) : '');
+}
+function go(t) {
+  if (t === 'pg' && pgOpenUrl()) { $('loading').style.display = 'block'; window.top.location.href = pgOpenUrl(); return; }
+  TAB = t; draw(); scrollTo(0, 0);
+}
+function setDist(name) { if (BLK) return; if (DIST) { BLK = place(name); } else { DIST = place(name); } draw(); }
+
+ 
+const kc = (v, l, em, c) => '<div class="k" style="--c:' + (c || '#1f9d63') + '"><b>' + v + '</b><span>' + esc(l) + '</span>' + (em ? '<em>' + em + '</em>' : '') + '</div>';
+const card = (title, body, right, extra) => '<div class="card"' + (extra || '') + '><div class="hd"><h3>' + title + '</h3><div>' + (right || '') + '</div></div>' + body + '</div>';
+const xlBtn = id => '<button class="btn sec sm" onclick="xlOne(\'' + id + '\')">⬇️ Excel</button>';
+function fval(f) {
+  if (f.error) return '⚠️ ' + f.error;
+  const v = f.value; if (v === null || v === '' || v === undefined) return '–';
+  if (typeof v !== 'number') return String(v);
+  return f.format === 'rupees' ? rs(v) : f.format === 'percent' ? (v <= 1 ? Math.round(v * 100) : Math.round(v)) + '%' : f.format === 'text' ? String(v) : fmt(Math.round(v * 100) / 100);
+}
+function appNote(key) {
+  const a = D.apps && D.apps[key], t = tileOf(key);
+  if (a && a.ok) return '';
+  const why = a ? a.error : (t && t.appUrl ? 'Turn "Connect" on for this tile in ⚙️ Admin.' : 'App link not set in ⚙️ Admin.');
+  return '<div class="note">Details of ' + esc(t ? t.name : key) + ' are not available right now: ' + esc(why) + '</div>';
+}
+
+ 
+let TBL = {}, SORT = {};
+
+function table(id, name, cols, rows, opt) {
+  opt = opt || {};
+  const st = SORT[id];
+  if (st && cols[st.i]) rows = rows.slice().sort((a, b) => { const x = cols[st.i].v(a), y = cols[st.i].v(b); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * st.d; });
+  const tot = cols.some(c => c.s) ? cols.map((c, i) => i === 0 ? 'Total' : c.s ? (c.tot ? c.tot(rows) : sum(rows, c.v)) : '') : null;
+  TBL[id] = { name: name, head: cols.map(c => c.h), rows: rows.map(r => cols.map(c => c.v(r))).concat(tot ? [tot] : []), cols: cols, src: rows, opt: opt };
+  const show = (c, v) => c.f ? c.f(v) : (c.n ? fmt(v) : esc(v));
+  return '<div class="tbl" id="tb_' + id + '"><table><tr>' + cols.map((c, i) => '<th class="' + (c.n ? 'n' : '') + '" onclick="sortT(\'' + id + '\',' + i + ')" title="Sort">' + esc(c.h) + (st && st.i === i ? (st.d > 0 ? ' ▲' : ' ▼') : '') + '</th>').join('') + '</tr>' +
+    rows.map(r => '<tr' + (opt.click ? ' class="click" onclick="' + opt.click(r) + '"' : '') + '>' + cols.map(c => '<td class="' + (c.n ? 'n' : '') + '">' + show(c, c.v(r)) + '</td>').join('') + '</tr>').join('') +
+    (tot ? '<tr class="tot">' + cols.map((c, i) => '<td class="' + (c.n ? 'n' : '') + '">' + (i === 0 ? 'Total' : c.s ? show(c, tot[i]) : '') + '</td>').join('') + '</tr>' : '') +
+    (rows.length ? '' : '<tr><td colspan="' + cols.length + '" class="muted">Nothing to show for ' + esc(distName()) + '.</td></tr>') + '</table></div>';
+}
+function sortT(id, i) { const s = SORT[id]; SORT[id] = s && s.i === i ? { i: i, d: -s.d } : { i: i, d: TBL[id].cols[i].n ? -1 : 1 }; draw(); }
+
+ 
+const T = s => esc(s).replace(/"/g, '&quot;');
+
+function hbars(items, o) {
+  o = o || {}; if (!items.length) return '<p class="small muted">No data.</p>';
+  const W = 640, L = o.lw || 170, R = 90, rh = 24, H = items.length * rh + 6, max = o.max || Math.max(1, ...items.map(i => i.value)), fm = o.fmt || fmt;
+  const sv = '<svg class="ch" style="max-width:' + (o.mw || 760) + 'px" viewBox="0 0 ' + W + ' ' + H + '">';
+  return sv + items.map((it, i) => {
+    const y = i * rh + 4, w = Math.max(it.value > 0 ? 3 : 0, (W - L - R) * Math.min(1, it.value / max));
+    return '<text x="' + (L - 8) + '" y="' + (y + 13) + '" text-anchor="end">' + esc(String(it.label).slice(0, 36)) + '</text>' +
+      '<rect x="' + L + '" y="' + (y + 2) + '" width="' + (W - L - R) + '" height="14" fill="transparent" data-tip="' + T(it.tip || it.label + ': ' + fm(it.value)) + '"/>' +
+      '<rect x="' + L + '" y="' + (y + 2) + '" width="' + w + '" height="14" rx="4" fill="' + (it.color || o.color || 'var(--s-one)') + '" data-tip="' + T(it.tip || it.label + ': ' + fm(it.value)) + '"/>' +
+      '<text x="' + (L + w + 6) + '" y="' + (y + 13) + '" style="fill:#333">' + esc(fm(it.value)) + '</text>';
+  }).join('') + '</svg>';
+}
+
+function hmulti(cats, series, o) {
+  o = o || {}; if (!cats.length) return '<p class="small muted">No data.</p>';
+  const W = 640, L = o.lw || 150, R = 80, fm = o.fmt || fmt, g = o.group, bh = g ? 10 : 15, rh = g ? series.length * (bh + 2) + 10 : 24;
+  const tots = cats.map((c, i) => series.reduce((a, s) => a + num(s.vals[i]), 0));
+  const max = o.pct ? 1 : Math.max(1, ...(g ? series.map(s => Math.max(...s.vals.map(num))) : tots));
+  const H = cats.length * rh + 6, span = W - L - R;
+  const leg = '<div class="legend">' + series.map(s => '<span><i style="background:' + s.color + '"></i>' + esc(s.name) + '</span>').join('') + '</div>';
+  return leg + '<svg class="ch" style="max-width:760px" viewBox="0 0 ' + W + ' ' + H + '">' + cats.map((c, i) => {
+    const y = i * rh + 4; let x = L, out = '<text x="' + (L - 8) + '" y="' + (y + (g ? rh / 2 : 13)) + '" text-anchor="end">' + esc(String(c).slice(0, 24)) + '</text>';
+    series.forEach((s, j) => {
+      const v = num(s.vals[i]), w = o.pct ? (tots[i] ? span * v / tots[i] : 0) : span * v / max;
+      const tip = T(c + ' · ' + s.name + ': ' + fm(v) + (o.pct && tots[i] ? ' (' + pc(v, tots[i]) + '%)' : ''));
+      if (g) { const yy = y + j * (bh + 2); out += '<rect x="' + L + '" y="' + yy + '" width="' + Math.max(v > 0 ? 2 : 0, w) + '" height="' + bh + '" rx="3" fill="' + s.color + '" data-tip="' + tip + '"/><text x="' + (L + w + 5) + '" y="' + (yy + 9) + '" style="font-size:10px">' + esc(fm(v)) + '</text>'; }
+      else if (w > 0) { out += '<rect x="' + x + '" y="' + (y + 2) + '" width="' + Math.max(1, w - 2) + '" height="' + bh + '" rx="3" fill="' + s.color + '" data-tip="' + tip + '"/>'; x += w; }
+    });
+    if (!g) out += '<text x="' + (o.pct ? L + span + 6 : x + 6) + '" y="' + (y + 13) + '" style="fill:#333">' + esc(o.pct ? fmt(tots[i]) : fm(tots[i])) + '</text>';
+    return out;
+  }).join('') + '</svg>';
+}
+
+function cols(labels, values, o) {
+  o = o || {}; if (!labels.length) return '<p class="small muted">No data.</p>';
+  const W = 640, H = 190, L = o.fmt ? 58 : 34, B = 30, n = labels.length, bw = (W - L) / n, max = Math.max(1, ...values), fm = o.fmt || fmt;
+  const ticks = [0, .5, 1].map(t => Math.round(max * t));
+  return '<svg class="ch" viewBox="0 0 ' + W + ' ' + (H + 4) + '">' + ticks.map(t => { const y = H - B - (H - B - 10) * t / max; return '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="var(--grid)"/><text x="' + (L - 5) + '" y="' + (y + 4) + '" text-anchor="end">' + esc(fm(t)) + '</text>'; }).join('') +
+    labels.map((lb, i) => {
+      const h = (H - B - 10) * values[i] / max, x = L + i * bw + bw * .18, w = bw * .64, y = H - B - h;
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + Math.max(0, h) + '" rx="3" fill="' + (o.color || 'var(--s-one)') + '" data-tip="' + T(lb + ': ' + fm(values[i]) + (o.extra ? ' · ' + o.extra(i) : '')) + '"/>' +
+        ((n <= 14 || i % 2 === 0) ? '<text x="' + (x + w / 2) + '" y="' + (H - B + 14) + '" text-anchor="middle">' + esc(lb) + '</text>' : '');
+    }).join('') + '<line x1="' + L + '" x2="' + W + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="var(--axis)"/></svg>';
+}
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monLabel = m => { const p = String(m).split('-'); return MON[+p[1] - 1] + ' ' + String(p[0]).slice(2); };
+
+ 
+function vHome() {
+  const pb = PGB.filter(inD), p = pgAgg(pb), cm = cmF(), vg = vgF();
+  const cOK = D.apps && D.apps.cmtc && D.apps.cmtc.ok, vOK = D.apps && D.apps.vgf && D.apps.vgf.ok;
+  let k = '';
+  if (D.pg && !D.pg.error) k += kc(fmt(p.pgs), 'Producer Groups · ' + distName(), fmt(p.active) + ' active', '#1f9d63') + kc(fmt(p.members), 'PG members (households)', '', '#1f9d63') +
+    kc(rs(p.released), 'released to PGs (EC + WC)', pcs(p.released, p.amount) + ' of ' + rs(p.amount) + ' sanctioned', '#1f9d63') + kc(fmt(p.graded), 'PGs graded', fmt(p.A) + ' grade A · ' + fmt(p.Fail) + ' fail', '#1f9d63');
+  if (cOK) k += kc(fmt(cm.length), 'CMTCs', fmt(cm.filter(r => r.operational).length) + ' operational', '#0fa3a3') + kc(fmt(sum(cm, 'trainings')), 'trainings held at CMTCs', fmt(sum(cm, 'participants')) + ' participants', '#0fa3a3');
+  if (vOK) k += kc(fmt(vg.length), 'CLFs with VGF', rs(sum(vg, 'totalReceived')) + ' received', '#5b4bdb') + kc(rs(sum(vg, 'released')), 'VGF loans released to PGs', fmt(sum(vg, 'pgCount')) + ' PGs · ' + rs(sum(vg, 'outstanding')) + ' outstanding', '#5b4bdb');
+  const fu = finUnits(), fOK = D.apps && D.apps.fin && D.apps.fin.ok;
+  if (fOK) k += kc(rs(sum(fu, 'rec')), 'funds received by DMMUs / SMMU', rs(sum(fu, 'exp')) + ' spent · ' + pcs(sum(fu, 'exp'), sum(fu, 'rec')), '#f59e0b') + kc(rs(Math.max(0, sum(fu, 'exp') - sum(fu, 'uc'))), 'UC pending', rs(sum(fu, 'uc')) + ' UC submitted', '#f59e0b');
+  const cr = cspRows();
+  if (cr.length) k += kc(fmt(sum(cr, 'active')), 'CSPs currently active', fmt(sum(cr, 'identified')) + ' identified', '#e8436b') + kc(rs(sum(cr, 'recAmt')), 'paid to CSPs', fmt(sum(cr, 'wrNo') - sum(cr, 'paidNo')) + ' work reports pending', '#e8436b');
+  (D.tiles || []).filter(t => ['pg', 'cmtc', 'vgf', 'fin', 'csp'].indexOf(t.key) < 0 || (t.key === 'fin' && !fOK) || (t.key === 'csp' && !cr.length)).forEach(t => t.figures.filter(f => !f.error).slice(0, 2).forEach(f => k += kc(esc(fval(f)), f.label, t.name, t.color)));
+  const pgErr = D.pg && D.pg.error ? '<div class="note err">PG figures could not be read: ' + esc(D.pg.error) + '</div>' : '';
+
+  
+  const tiles = (D.tiles || []).map(t => {
+    let figs = [];
+    if (t.key === 'pg' && D.pg && !D.pg.error) figs = [['Active PGs', fmt(p.active)], ['PGs got Establishment Cost', fmt(p.ecGiven)], ['PGs got Working Capital', fmt(p.wcGiven)], ['Defunct PGs', fmt(pgDefunct())]];
+    if (t.key === 'cmtc' && cOK) figs = [['TRESP trainings', fmt(sum(cm, 'trespTrainings'))], ['Funds received', rs(sum(cm, 'recvTotal'))], ['Calendar done (this year)', pcs(sum(cm, 'planDone'), sum(cm, 'planDue'))], ['Staff in post', fmt(sum(cm, 'activeStaff'))]];
+    if (t.key === 'fin' && fOK) figs = [['Funds received', rs(sum(fu, 'rec'))], ['Spent', rs(sum(fu, 'exp')) + ' · ' + pcs(sum(fu, 'exp'), sum(fu, 'rec'))], ['UC pending', rs(Math.max(0, sum(fu, 'exp') - sum(fu, 'uc')))], ['Monthly reports not submitted', fmt(sum(fu, 'notSubmitted'))]];
+    if (t.key === 'csp' && cr.length) figs = [['CSPs identified', fmt(sum(cr, 'identified'))], ['Currently active', fmt(sum(cr, 'active'))], ['Paid to CSPs', rs(sum(cr, 'recAmt'))], ['Work reports pending', fmt(sum(cr, 'wrNo') - sum(cr, 'paidNo'))]];
+    if (t.key === 'vgf' && vOK) figs = [['VGF sanctioned', rs(sum(vg, 'vgfSanctionedAmt'))], ['Repaid by PGs', rs(sum(vg, 'repaid'))], ['Balance with CLFs', rs(sum(vg, 'balance'))], ['Staff in post', fmt(sum(vg, 'staff'))]];
+    const fh = figs.map(x => '<div class="f"><b>' + x[1] + '</b><span>' + esc(x[0]) + '</span></div>').join('') +
+      t.figures.map(f => '<div class="f' + (f.error ? ' err' : '') + '" title="' + esc(f.note) + '"><b>' + esc(fval(f)) + '</b><span>' + esc(f.label) + '</span></div>').join('');
+    const open = !t.appUrl ? '' : t.key === 'pg' ? '<a class="btn sec sm" href="' + esc(t.appUrl) + '" target="_blank" rel="noopener" title="For staff with a PG app login">🔐 Staff login</a>'
+      : '<a class="btn" href="' + esc(t.appUrl) + '" target="_blank" rel="noopener" title="Data entry – needs your login">🔐 Open app</a>';
+    const sheet = t.sheetUrl ? '<a class="btn sec" href="' + esc(t.sheetUrl) + '" target="_blank" rel="noopener" title="Opens only for people the sheet is shared with">Open sheet ↗</a>' : '';
+    return '<div class="tile" style="--c:' + esc(t.color) + '"><div class="top"><div class="ic">' + esc(t.icon) + '</div><div><h3>' + esc(t.name) + '</h3><div class="d">' + esc(t.description) + '</div></div></div>' +
+      '<div class="figs">' + (fh || '<div class="small muted" style="grid-column:1/-1">No figures yet.</div>') + '</div>' +
+      '<div class="act">' + (t.key === 'pg' && pgOpenUrl() ? '<a class="btn" onclick="go(\'pg\')" title="Opens the full PG Database – no login needed. Its ⌂ Main dashboard button brings you back.">📊 Open PG Database</a>' : '<a class="btn sec sm" onclick="go(\'' + t.key + '\')">📊 Details</a>') + open + sheet + (t.edited ? '<span class="when">updated ' + esc(t.edited) + '</span>' : '') + '</div></div>';
+  }).join('');
+
+  
+  const areas = {};
+  const add = (r, f) => { const n = areaOf(r) || '(not given)', key = place(n) || n; f(areas[key] = areas[key] || { name: n, pgs: 0, members: 0, amount: 0, released: 0, graded: 0, A: 0, cmtc: 0, tr: 0, part: 0, clf: 0, vrec: 0, vrel: 0 }); };
+  pb.forEach(b => add(b, a => { a.pgs += b.pgs; a.members += b.members; a.amount += b.amount; a.released += b.released; a.graded += b.graded; a.A += b.A; }));
+  cm.forEach(c => add(c, a => { a.cmtc++; a.tr += num(c.trainings); a.part += num(c.participants); }));
+  vg.forEach(v => add(v, a => { a.clf++; a.vrec += num(v.totalReceived); a.vrel += num(v.released); }));
+  cr.forEach(x => add(x, a => { a.csp = (a.csp || 0) + num(x.active); a.cspPaid = (a.cspPaid || 0) + num(x.recAmt); }));
+  const ar = Object.keys(areas).map(k => areas[k]).sort((a, b) => a.name.localeCompare(b.name));
+  const cl = [{ h: areaWord(), v: r => r.name }, { h: 'PGs', v: r => r.pgs, n: 1, s: 1 }, { h: 'PG members', v: r => r.members, n: 1, s: 1 },
+    { h: 'Released to PGs (₹)', v: r => r.released, n: 1, s: 1, f: rs }, { h: '% of sanctioned', v: r => pc(r.released, r.amount), n: 1, f: v => v + '%', s: 1, tot: rows => pc(sum(rows, 'released'), sum(rows, 'amount')) },
+    { h: 'PGs graded', v: r => r.graded, n: 1, s: 1 }, { h: 'Grade A', v: r => r.A, n: 1, s: 1 }];
+  if (cOK) cl.push({ h: 'CMTCs', v: r => r.cmtc, n: 1, s: 1 }, { h: 'Trainings', v: r => r.tr, n: 1, s: 1 }, { h: 'Participants', v: r => r.part, n: 1, s: 1 });
+  if (vOK) cl.push({ h: 'CLFs (VGF)', v: r => r.clf, n: 1, s: 1 }, { h: 'VGF received (₹)', v: r => r.vrec, n: 1, s: 1, f: rs }, { h: 'VGF loans to PGs (₹)', v: r => r.vrel, n: 1, s: 1, f: rs });
+  if (cr.length) cl.push({ h: 'CSPs active', v: r => r.csp || 0, n: 1, s: 1 }, { h: 'Paid to CSPs (₹)', v: r => r.cspPaid || 0, n: 1, s: 1, f: rs });
+  const tb = table('home', 'Overview by ' + aw(), cl, ar, { click: pgClick() });
+
+  return '<h2>' + esc(distName()) + ' at a glance</h2><div class="small muted">Totals from all TRESP systems. Choose an area at the top right, or click a district in the table below.</div>' + pgErr +
+    '<div class="strip">' + k + '</div>' + '<div class="tiles">' + tiles + '</div><div style="height:18px"></div>' +
+    card('📍 ' + areaWord() + '-wise comparison', tb, xlBtn('home'), '') + appNote('cmtc') + appNote('vgf') + appNote('fin');
+}
+
+function pgAgg(rows) {
+  const o = {}; ['pgs', 'active', 'members', 'amount', 'released', 'bp', 'bpOk', 'ecSanc', 'ecGiven', 'ecAmt', 'wcSanc', 'wcGiven', 'wcAmt', 'vgfSanc', 'vgfAmt', 'act', 'loanMembers', 'bor', 'csp', 'qr', 'dual', 'graded', 'marks', 'A', 'B', 'C', 'Fail']
+    .forEach(k => o[k] = sum(rows, k));
+  o.gm = (D.pg.markMax || []).map((_, i) => sum(rows, r => r.graded && r.gm ? r.gm[i] : 0));
+  const ed = rows.filter(r => r.ecDays !== ''), wd = rows.filter(r => r.wcDays !== '');
+  o.ecDays = ed.length ? Math.round(sum(ed, 'ecDays') / ed.length) : null; o.wcDays = wd.length ? Math.round(sum(wd, 'wcDays') / wd.length) : null;
+  o.ecStuck = rows.filter(r => r.ecSanc && !r.ecGiven).length; o.wcStuck = rows.filter(r => r.wcSanc && !r.wcGiven).length;
+  o.idleWC = rows.filter(r => r.wcGiven && !r.act).length;
+  o.awcProp = sum(rows, 'awcProp'); o.awcAmt = sum(rows, 'awcAmt'); o.awcClf = sum(rows, 'awcClf'); o.awcPg = sum(rows, 'awcPg');
+  o.awcSanc = rows.filter(r => ['Sanctioned', 'Money at CLF', 'Money at PG'].indexOf(r.awcStage) >= 0).length;
+  return o;
+}
+const pgClick = () => BLK ? null : r => 'setDist(\'' + esc(r.name).replace(/'/g, '') + '\')';
+ 
+function vPG() {
+  if (!D.pg || D.pg.error) return '<div class="note err">PG figures could not be read: ' + esc(D.pg && D.pg.error) + '</div>';
+  const pb = PGB.filter(inD), p = pgAgg(pb), N = p.pgs, def = pgDefunct();
+  if (!N) return '<h2>📋 PG Database · ' + esc(distName()) + '</h2><div class="note">No PGs match these filters' + (def ? ' (' + def + ' defunct)' : '') + '. Change or <a style="cursor:pointer;font-weight:700" onclick="clearF()">clear the filters</a>.</div>';
+  const k = kc(fmt(N), 'Producer Groups', fmt(p.active) + ' active · ' + fmt(def) + ' defunct') + kc(fmt(p.members), 'PG members', N ? 'about ' + Math.round(p.members / N) + ' per PG · ' + fmt(p.loanMembers) + ' took loans' : '') +
+    kc(rs(p.amount), 'sanctioned (EC + WC)', fmt(p.ecSanc) + ' EC · ' + fmt(p.wcSanc) + ' WC sanctions') + kc(rs(p.released), 'released to PGs', pcs(p.released, p.amount) + ' of sanctioned') +
+    kc(rs(p.ecAmt), 'Establishment Cost released', 'to ' + fmt(p.ecGiven) + ' PGs' + (p.ecDays !== null ? ' · ' + p.ecDays + ' days after sanction on average' : '')) +
+    kc(rs(p.wcAmt), 'Working Capital released', 'to ' + fmt(p.wcGiven) + ' PGs' + (p.wcDays !== null ? ' · ' + p.wcDays + ' days after sanction on average' : '')) +
+    kc(fmt(p.ecStuck + p.wcStuck), 'sanctions not yet released', fmt(p.ecStuck) + ' EC · ' + fmt(p.wcStuck) + ' WC', '#c2410c') + kc(fmt(p.idleWC), 'PGs got WC but activity not started', '', '#c2410c') +
+    kc(rs(p.vgfAmt), 'VGF sanctioned for PGs', fmt(p.vgfSanc) + ' PGs') + kc(fmt(p.graded), 'PGs graded', 'average ' + (p.graded ? Math.round(p.marks / p.graded) : '–') + ' marks · ' + fmt(p.A) + ' grade A · ' + fmt(p.Fail) + ' fail');
+  const journey = [['Business plan prepared', p.bp], ['Business plan approved (district)', p.bpOk], ['EC sanctioned', p.ecSanc], ['EC released to PG', p.ecGiven], ['WC sanctioned', p.wcSanc], ['WC released to PG', p.wcGiven],
+    ['VGF sanctioned', p.vgfSanc], ['Activity started', p.act], ['BOR installed', p.bor], ['CSP selected', p.csp], ['QR installed', p.qr], ['Dual authentication', p.dual]]
+    .map(x => ({ label: x[0], value: pc(x[1], N), tip: x[0] + ': ' + fmt(x[1]) + ' of ' + fmt(N) + ' PGs (' + pc(x[1], N) + '%)' }));
+  const g = groupBy(pb, areaOf), cats = g.map(x => x.name);
+  const funds = hmulti(cats, [{ name: 'Establishment Cost', color: 'var(--s-ec)', vals: g.map(x => sum(x.rows, 'ecAmt')) }, { name: 'Working Capital', color: 'var(--s-wc)', vals: g.map(x => sum(x.rows, 'wcAmt')) }], { fmt: rs });
+  const grades = hmulti(cats, [{ name: 'A', color: 'var(--q4)', vals: g.map(x => sum(x.rows, 'A')) }, { name: 'B', color: 'var(--q2)', vals: g.map(x => sum(x.rows, 'B')) }, { name: 'C', color: 'var(--q1)', vals: g.map(x => sum(x.rows, 'C')) }, { name: 'Fail', color: 'var(--fail)', vals: g.map(x => sum(x.rows, 'Fail')) }], { pct: 1 });
+  const mk = (D.pg.markNames || []).map((n, i) => ({ label: n, value: p.graded ? Math.round(p.gm[i] / (p.graded * D.pg.markMax[i]) * 100) : 0 })).sort((a, b) => a.value - b.value)
+    .map((x, i) => Object.assign(x, { tip: x.label + ': on average ' + x.value + '% of the marks' + (i < 3 ? ' – one of the weakest areas' : ''), color: i < 3 ? 'var(--s-wc)' : 'var(--s-one)' }));
+  const gc = groupBy(pb, 'commodity');
+  const comItems = gc.map(c => ({ label: c.name, value: c.rows.length, tip: c.name + ': ' + fmt(c.rows.length) + ' PGs · ' + fmt(sum(c.rows, 'members')) + ' members · ' + rs(sum(c.rows, 'released')) + ' released' })).sort((a, b) => b.value - a.value);
+  
+  const ms = {}; pb.forEach(r => { if (r.ecMonth) { ms[r.ecMonth] = ms[r.ecMonth] || [0, 0]; ms[r.ecMonth][0] += r.ecAmt; } if (r.wcMonth) { ms[r.wcMonth] = ms[r.wcMonth] || [0, 0]; ms[r.wcMonth][1] += r.wcAmt; } });
+  const mm = Object.keys(ms).sort().slice(-24);
+  const trend = colsStack(mm.map(monLabel), [{ name: 'Establishment Cost', color: 'var(--s-ec)', vals: mm.map(m => ms[m][0]) }, { name: 'Working Capital', color: 'var(--s-wc)', vals: mm.map(m => ms[m][1]) }], { fmt: rs });
+  
+  const bins = ['0–39', '40–49', '50–59', '60–69', '70–79', '80–89', '90–100'], bc = bins.map(() => 0);
+  pb.filter(r => r.graded && r.marks !== '').forEach(r => { const m = num(r.marks); bc[m < 40 ? 0 : m >= 90 ? 6 : Math.floor(m / 10) - 3]++; });
+  const hist = cols(bins, bc, { color: 'var(--q3)', extra: i => 'PGs with these marks' });
+  
+  const cg = heat(gc.map(c => c.name), GRADES.concat(['Not graded']), (ri, ci) => gc[ri].rows.filter(r => r.gradeL === GRADES.concat(['Not graded'])[ci]).length, { rowTot: 1, fmt: fmt });
+  
+  const speed = g.map(x => { const a = pgAgg(x.rows); return { label: x.name, value: a.ecDays || 0, tip: x.name + ': EC reached PGs ' + (a.ecDays === null ? '–' : a.ecDays) + ' days after sanction, WC ' + (a.wcDays === null ? '–' : a.wcDays) + ' days (average)' }; }).filter(x => x.value).sort((a, b) => b.value - a.value);
+  const rows = g.map(x => Object.assign({ name: x.name }, pgAgg(x.rows)));
+  const tb = table('pg', 'PGs by ' + aw(), [
+    { h: areaWord(), v: r => r.name }, { h: 'PGs', v: r => r.pgs, n: 1, s: 1 }, { h: 'Active', v: r => r.active, n: 1, s: 1 }, { h: 'Members', v: r => r.members, n: 1, s: 1 },
+    { h: 'Sanctioned (₹)', v: r => r.amount, n: 1, s: 1, f: rs }, { h: 'Released (₹)', v: r => r.released, n: 1, s: 1, f: rs }, { h: '% released', v: r => pc(r.released, r.amount), n: 1, f: v => v + '%', s: 1, tot: rs2 => pc(sum(rs2, 'released'), sum(rs2, 'amount')) },
+    { h: 'EC to PGs', v: r => r.ecGiven, n: 1, s: 1 }, { h: 'WC to PGs', v: r => r.wcGiven, n: 1, s: 1 }, { h: 'Sanctioned, not released', v: r => r.ecStuck + r.wcStuck, n: 1, s: 1 }, { h: 'Days to EC', v: r => r.ecDays === null ? '' : r.ecDays, n: 1 },
+    { h: 'VGF sanctioned', v: r => r.vgfSanc, n: 1, s: 1 }, { h: 'Activity started', v: r => r.act, n: 1, s: 1 },
+    { h: 'BOR', v: r => r.bor, n: 1, s: 1 }, { h: 'CSP', v: r => r.csp, n: 1, s: 1 }, { h: 'Graded', v: r => r.graded, n: 1, s: 1 }, { h: 'A', v: r => r.A, n: 1, s: 1 }, { h: 'B', v: r => r.B, n: 1, s: 1 }, { h: 'C', v: r => r.C, n: 1, s: 1 }, { h: 'Fail', v: r => r.Fail, n: 1, s: 1 },
+    { h: 'Avg marks', v: r => r.graded ? Math.round(r.marks / r.graded) : '', n: 1 }], rows, { click: pgClick() });
+  return '<h2>📋 PG Database · ' + esc(distName()) + '</h2><div class="small muted">Producer Groups: funds, progress and gradation. Use the filters above (commodity, grade, EC / WC stage…) – every chart and table follows them. Totals only – no names or account details.</div>' +
+    '<div class="strip">' + k + '</div>' +
+    '<div class="grid2">' + card('PG journey – share of PGs at each step', hbars(journey, { max: 100, fmt: v => v + '%', lw: 210 })) + card('Funds released to PGs by ' + aw(), funds) + '</div><div style="height:16px"></div>' +
+    card('Money reaching PGs, month by month', trend) + awcSection(pb, p, g) +
+    '<div class="grid2">' + card('Grades by ' + aw() + ' (share of graded PGs)', grades) + card('Gradation – average score by parameter <span class="small muted">(orange = weakest)</span>', hbars(mk, { max: 100, fmt: v => v + '%', lw: 190 })) + '</div><div style="height:16px"></div>' +
+    '<div class="grid2">' + card('How graded PGs scored (marks out of 100)', hist) + card('Days from EC sanction to money at the PG <span class="small muted">(average)</span>', hbars(speed, { fmt: v => v + ' days', lw: 130, color: 'var(--q3)' })) + '</div><div style="height:16px"></div>' +
+    '<div class="grid2">' + card('PGs by commodity', hbars(comItems, { lw: 120 })) + card('Commodity × grade <span class="small muted">(number of PGs)</span>', cg) + '</div><div style="height:16px"></div>' +
+    card('📍 ' + areaWord() + '-wise details', tb, xlBtn('pg')) + extras('pg');
+}
+
+ 
+function awcSection(pb, p, g) {
+  if (!awcOn()) return '';
+  const C = '#7c3aed', pend = p.awcProp - p.awcSanc;
+  if (!p.awcProp) return card('Additional ₹3 lakh Working Capital for ARDD PGs', '<p class="small muted">No proposals entered for this selection yet.</p>');
+  const k = kc(fmt(p.awcProp), 'proposals received', 'from ' + fmt(new Set(pb.filter(r => r.awcProp).map(r => r.commodity)).size) + ' commodities', C) +
+    kc(fmt(pend), 'waiting for sanction', fmt(pb.filter(r => ['Proposal received', 'At CLF'].indexOf(r.awcStage) >= 0).length) + ' at CLF · ' + fmt(pb.filter(r => r.awcStage === 'At Block').length) + ' at Block · ' + fmt(pb.filter(r => r.awcStage === 'At DPMU / DMMU').length) + ' at DPMU / DMMU', pend ? '#c2410c' : C) +
+    kc(fmt(p.awcSanc), 'sanctioned', rs(p.awcAmt) + ' · ' + pcs(p.awcSanc, p.awcProp) + ' of proposals', C) + kc(fmt(p.awcClf), 'money reached the CLF', '', C) + kc(fmt(p.awcPg), 'money reached the PG', p.awcSanc ? pcs(p.awcPg, p.awcSanc) + ' of sanctioned' : '', C);
+  const counts = AWC.map(s => ({ label: s, value: pb.filter(r => r.awcStage === s).length })).filter(x => x.value);
+  const stageBars = hbars(counts.map(x => Object.assign(x, { tip: x.label + ': ' + fmt(x.value) + ' PGs', color: /Money|Sanctioned/.test(x.label) ? 'var(--q4)' : 'var(--q2)' })), { lw: 140 });
+  const ga = g.map(x => ({ name: x.name, rows: x.rows.filter(r => r.awcProp) })).filter(x => x.rows.length);
+  const COL = { 'Proposal received': '#84b9f3', 'At CLF': '#84b9f3', 'At Block': '#338ced', 'At DPMU / DMMU': '#1b64be', 'Sanctioned': '#f2a600', 'Money at CLF': '#f47230', 'Money at PG': '#008a17' };
+  const used = AWC.filter(s => pb.some(r => r.awcStage === s));
+  const byArea = hmulti(ga.map(x => x.name), used.map(s => ({ name: s, color: COL[s], vals: ga.map(x => x.rows.filter(r => r.awcStage === s).length) })), { lw: 120 });
+  const tb = table('awc', 'Additional WC by ' + aw(), [{ h: areaWord(), v: x => x.name }, { h: 'Proposals', v: x => x.rows.length, n: 1, s: 1 },
+    { h: 'At CLF', v: x => x.rows.filter(r => ['Proposal received', 'At CLF'].indexOf(r.awcStage) >= 0).length, n: 1, s: 1 }, { h: 'At Block', v: x => x.rows.filter(r => r.awcStage === 'At Block').length, n: 1, s: 1 },
+    { h: 'At DPMU / DMMU', v: x => x.rows.filter(r => r.awcStage === 'At DPMU / DMMU').length, n: 1, s: 1 }, { h: 'Sanctioned', v: x => pgAgg(x.rows).awcSanc, n: 1, s: 1 },
+    { h: 'Sanctioned (₹)', v: x => sum(x.rows, 'awcAmt'), n: 1, s: 1, f: rs }, { h: 'Money at CLF', v: x => sum(x.rows, 'awcClf'), n: 1, s: 1 }, { h: 'Money at PG', v: x => sum(x.rows, 'awcPg'), n: 1, s: 1 },
+    { h: 'Commodities', v: x => uniq(x.rows, 'commodity').join(', ') }], ga, { click: pgClick() });
+  return '<div class="card" style="border-top:4px solid ' + C + '"><div class="hd"><h3>🐖 Additional ₹3 lakh Working Capital for ARDD PGs</h3><div>' + xlBtn('awc') + '</div></div>' +
+    '<div class="small muted">From the new columns of the PG Database: proposal → CLF → Block → DPMU / DMMU → sanctioned → money at CLF → money at PG.</div>' +
+    '<div class="strip">' + k + '</div><div class="grid2"><div><h3 style="font-size:14px">Where the proposals are now</h3>' + stageBars + '</div><div><h3 style="font-size:14px">By ' + aw() + '</h3>' + byArea + '</div></div><div style="height:12px"></div>' + tb + '</div>';
+}
+
+ 
+
+function colsStack(labels, series, o) {
+  o = o || {}; if (!labels.length) return '<p class="small muted">No dated entries for this selection.</p>';
+  const W = 1200, H = 230, L = 70, B = 30, n = labels.length, bw = (W - L) / n, fm = o.fmt || fmt;
+  const tots = labels.map((_, i) => series.reduce((a, s) => a + num(s.vals[i]), 0)), max = Math.max(1, ...tots);
+  const leg = '<div class="legend">' + series.map(s => '<span><i style="background:' + s.color + '"></i>' + esc(s.name) + '</span>').join('') + '</div>';
+  return leg + '<svg class="ch" viewBox="0 0 ' + W + ' ' + (H + 4) + '">' + [0, .5, 1].map(t => { const y = H - B - (H - B - 10) * t; return '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="var(--grid)"/><text x="' + (L - 5) + '" y="' + (y + 4) + '" text-anchor="end">' + esc(fm(max * t)) + '</text>'; }).join('') +
+    labels.map((lb, i) => {
+      let y = H - B; const x = L + i * bw + bw * .16, w = bw * .68;
+      const parts = series.map(s => { const v = num(s.vals[i]), h = (H - B - 10) * v / max; y -= h; return h > 0 ? '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + Math.max(0, h - (h > 3 ? 1.5 : 0)) + '" rx="2" fill="' + s.color + '" data-tip="' + T(lb + ' · ' + s.name + ': ' + fm(v) + ' (total ' + fm(tots[i]) + ')') + '"/>' : ''; }).join('');
+      return parts + ((n <= 14 || i % 2 === 0) ? '<text x="' + (x + w / 2) + '" y="' + (H - B + 14) + '" text-anchor="middle">' + esc(lb) + '</text>' : '');
+    }).join('') + '<line x1="' + L + '" x2="' + W + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="var(--axis)"/></svg>';
+}
+
+function lines(labels, series, o) {
+  o = o || {}; if (!labels.length) return '<p class="small muted">No data.</p>';
+  const W = 1200, H = 240, L = 70, B = 30, R = 10, n = labels.length, fm = o.fmt || fmt, max = Math.max(1, ...series.map(s => Math.max(...s.vals.map(num))));
+  const X = i => L + (n === 1 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1)), Y = v => H - B - (H - B - 10) * num(v) / max;
+  const leg = '<div class="legend">' + series.map(s => '<span><i style="background:' + s.color + '"></i>' + esc(s.name) + '</span>').join('') + '</div>';
+  return leg + '<svg class="ch" viewBox="0 0 ' + W + ' ' + (H + 4) + '">' + [0, .5, 1].map(t => { const y = H - B - (H - B - 10) * t; return '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="var(--grid)"/><text x="' + (L - 5) + '" y="' + (y + 4) + '" text-anchor="end">' + esc(fm(max * t)) + '</text>'; }).join('') +
+    series.map(s => '<polyline fill="none" stroke="' + s.color + '" stroke-width="2.2" points="' + s.vals.map((v, i) => X(i) + ',' + Y(v)).join(' ') + '"/>' +
+      s.vals.map((v, i) => '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="4" fill="' + s.color + '" stroke="#fff" stroke-width="2" data-tip="' + T(labels[i] + ' · ' + s.name + ': ' + fm(v)) + '"/>').join('')).join('') +
+    labels.map((lb, i) => (n <= 14 || i % 2 === 0) ? '<text x="' + X(i) + '" y="' + (H - B + 14) + '" text-anchor="middle">' + esc(lb) + '</text>' : '').join('') +
+    '<line x1="' + L + '" x2="' + W + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="var(--axis)"/></svg>';
+}
+
+const HEAT = ['#eef5fd', '#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];
+function shade(v, mn, mx, rev) {
+  if (v === null || v === '' || isNaN(v)) return 'background:#f6f6f6;color:#999';
+  let t = mx > mn ? (v - mn) / (mx - mn) : .5; if (rev) t = 1 - t;
+  const i = Math.max(0, Math.min(HEAT.length - 1, Math.round(t * (HEAT.length - 1))));
+  return 'background:' + HEAT[i] + ';color:' + (i >= 4 ? '#fff' : '#1f1d33');
+}
+function heat(rowsL, colsL, val, o) {
+  o = o || {}; const fm = o.fmt || fmt;
+  const M = rowsL.map((_, r) => colsL.map((_, c) => val(r, c)));
+  const all = M.reduce((a, r) => a.concat(r), []).filter(v => v !== null && v !== '' && !isNaN(v));
+  const mn = Math.min(...all), mx = Math.max(...all);
+  return '<div class="tbl"><table class="heat"><tr><th></th>' + colsL.map(c => '<th class="n">' + esc(c) + '</th>').join('') + (o.rowTot ? '<th class="n">Total</th>' : '') + '</tr>' +
+    rowsL.map((rl, r) => '<tr><td><b>' + esc(rl) + '</b></td>' + M[r].map((v, c) => '<td class="n" style="' + shade(v, mn, mx) + '" data-tip="' + T(rl + ' · ' + colsL[c] + ': ' + fm(v)) + '">' + esc(fm(v)) + '</td>').join('') +
+      (o.rowTot ? '<td class="n"><b>' + esc(fm(M[r].reduce((a, v) => a + num(v), 0))) + '</b></td>' : '') + '</tr>').join('') + '</table></div>';
+}
+
+ 
+function vCMTC() {
+  const a = D.apps && D.apps.cmtc; if (!a || !a.ok) return '<h2>🏫 CMTC MIS</h2>' + appNote('cmtc') + extras('cmtc');
+  const cm = cmF(), ids = {}; cm.forEach(c => ids[c.cmtc_id] = 1);
+  const due = sum(cm, 'planDue'), done = sum(cm, 'planDone'), spent = sum(cm, 'capexSpent') + sum(cm, 'opexSpent');
+  const k = kc(fmt(cm.length), 'CMTCs', fmt(cm.filter(r => r.operational).length) + ' operational') + kc(fmt(sum(cm, 'trainings')), 'trainings held', fmt(sum(cm, 'residentialTrainings')) + ' residential') +
+    kc(fmt(sum(cm, 'participants')), 'participants trained') + kc(fmt(sum(cm, 'trespTrainings')), 'TRESP trainings', fmt(sum(cm, 'trespParticipants')) + ' participants') +
+    kc(rs(sum(cm, 'recvTotal')), 'funds received', 'of ' + rs(sum(cm, 'sancTotal')) + ' sanctioned') + kc(rs(spent), 'spent (CAPEX + OPEX)', rs(sum(cm, 'income')) + ' own income') +
+    kc(rs(sum(cm, 'available')), 'money available now') + kc(pcs(done, due), 'training calendar done (FY ' + esc(a.fy || '') + ')', fmt(done) + ' of ' + fmt(due) + ' batches due · ' + fmt(sum(cm, 'planOverdue')) + ' overdue');
+  const mo = (a.monthly && a.monthly.months) || [], mv = {}, mp = {};
+  ((a.monthly && a.monthly.cells) || []).forEach(c => { if (ids[c[0]]) { mv[c[1]] = (mv[c[1]] || 0) + c[2]; mp[c[1]] = (mp[c[1]] || 0) + c[3]; } });
+  const last = mo.slice(-18);
+  const monthly = cols(last.map(monLabel), last.map(m => mv[m] || 0), { color: '#0f8a8a', extra: i => fmt(mp[last[i]] || 0) + ' participants' });
+  const g = groupBy(cm, areaOf);
+  const byArea = hmulti(g.map(x => x.name), [{ name: 'TRESP trainings', color: 'var(--s-ec)', vals: g.map(x => sum(x.rows, 'trespTrainings')) }, { name: 'Other trainings', color: 'var(--q1)', vals: g.map(x => sum(x.rows, 'trainings') - sum(x.rows, 'trespTrainings')) }]);
+  const tb = table('cmtc', 'CMTCs', [
+    { h: 'District', v: r => r.district }, { h: 'Block', v: r => r.block }, { h: 'CMTC', v: r => r.cmtc_name || r.clf || r.cmtc_id }, { h: 'Status', v: r => r.status, f: v => '<span class="pill ' + (v === 'Operational' ? 'ok' : 'no') + '">' + esc(v || '–') + '</span>' },
+    { h: 'Trainings', v: r => num(r.trainings), n: 1, s: 1 }, { h: 'Participants', v: r => num(r.participants), n: 1, s: 1 }, { h: 'TRESP trainings', v: r => num(r.trespTrainings), n: 1, s: 1 },
+    { h: 'Last training', v: r => r.lastTraining || '' }, { h: 'Calendar done', v: r => r.planDue ? pc(r.planDone, r.planDue) : '', n: 1, f: v => v === '' ? '–' : v + '%' },
+    { h: 'Received (₹)', v: r => num(r.recvTotal), n: 1, s: 1, f: rs }, { h: 'Spent (₹)', v: r => num(r.capexSpent) + num(r.opexSpent), n: 1, s: 1, f: rs }, { h: 'Available (₹)', v: r => num(r.available), n: 1, s: 1, f: rs },
+    { h: 'Staff', v: r => num(r.activeStaff), n: 1, s: 1 }], cm);
+  return '<h2>🏫 CMTC MIS · ' + esc(distName()) + '</h2><div class="small muted">Community Managed Training Centres – live from the CMTC app.</div><div class="strip">' + k + '</div>' +
+    '<div class="grid2">' + card('Trainings per month', monthly) + card('Trainings by ' + aw(), byArea) + '</div><div style="height:16px"></div>' +
+    card('🏫 CMTC-wise details', tb, xlBtn('cmtc')) + extras('cmtc');
+}
+
+ 
+function vVGF() {
+  const a = D.apps && D.apps.vgf; if (!a || !a.ok) return '<h2>🤝 VGF MIS</h2>' + appNote('vgf') + extras('vgf');
+  const vg = vgF();
+  const k = kc(fmt(vg.length), 'CLFs', fmt(vg.filter(r => r.vgfReceived === 'Yes').length) + ' have received VGF', '#5b4bdb') + kc(rs(sum(vg, 'vgfSanctionedAmt')), 'VGF sanctioned', '', '#5b4bdb') +
+    kc(rs(sum(vg, 'totalReceived')), 'VGF received at CLFs', pcs(sum(vg, 'totalReceived'), sum(vg, 'vgfSanctionedAmt')) + ' of sanctioned', '#5b4bdb') + kc(rs(sum(vg, 'opexUsed')), 'OPEX used (staff, sittings)', fmt(sum(vg, 'staff')) + ' staff in post', '#5b4bdb') +
+    kc(fmt(sum(vg, 'pgCount')), 'PGs given VGF loans', fmt(sum(vg, 'pgSelected')) + ' in the loan register', '#5b4bdb') + kc(rs(sum(vg, 'released')), 'loans released to PGs', '', '#5b4bdb') +
+    kc(rs(sum(vg, 'repaid')), 'repaid by PGs', rs(sum(vg, 'outstanding')) + ' outstanding', '#5b4bdb') + kc(rs(sum(vg, 'availBank')), 'available in CLF banks', rs(sum(vg, 'balance')) + ' balance', '#5b4bdb');
+  const g = groupBy(vg, areaOf);
+  const ch = hmulti(g.map(x => x.name), [{ name: 'Received at CLFs', color: 'var(--q2)', vals: g.map(x => sum(x.rows, 'totalReceived')) }, { name: 'Loans released to PGs', color: 'var(--s-wc)', vals: g.map(x => sum(x.rows, 'released')) }, { name: 'Outstanding with PGs', color: 'var(--q4)', vals: g.map(x => sum(x.rows, 'outstanding')) }], { group: 1, fmt: rs });
+  const util = g.map(x => ({ label: x.name, value: pc(sum(x.rows, 'totalUtilized'), sum(x.rows, 'totalReceived')), tip: x.name + ': ' + rs(sum(x.rows, 'totalUtilized')) + ' used of ' + rs(sum(x.rows, 'totalReceived')) + ' received' })).sort((a, b) => b.value - a.value);
+  const tb = table('vgf', 'VGF by CLF', [
+    { h: 'District', v: r => r.district }, { h: 'Block', v: r => r.block }, { h: 'CLF', v: r => r.name }, { h: 'MCLF', v: r => r.mclf || '' },
+    { h: 'Sanctioned (₹)', v: r => num(r.vgfSanctionedAmt), n: 1, s: 1, f: rs }, { h: 'Received (₹)', v: r => num(r.totalReceived), n: 1, s: 1, f: rs }, { h: 'First receipt', v: r => r.firstReceipt || '' },
+    { h: 'Staff', v: r => num(r.staff), n: 1, s: 1 }, { h: 'OPEX used (₹)', v: r => num(r.opexUsed), n: 1, s: 1, f: rs }, { h: 'PGs with loans', v: r => num(r.pgCount), n: 1, s: 1 },
+    { h: 'Loans released (₹)', v: r => num(r.released), n: 1, s: 1, f: rs }, { h: 'Repaid (₹)', v: r => num(r.repaid), n: 1, s: 1, f: rs }, { h: 'Outstanding (₹)', v: r => num(r.outstanding), n: 1, s: 1, f: rs },
+    { h: 'Balance (₹)', v: r => num(r.balance), n: 1, s: 1, f: rs }, { h: 'In bank (₹)', v: r => num(r.availBank), n: 1, s: 1, f: rs }], vg);
+  return '<h2>🤝 VGF MIS · ' + esc(distName()) + '</h2><div class="small muted">Viability Gap Fund at CLFs – live from the VGF Tracker.</div><div class="strip">' + k + '</div>' +
+    '<div class="grid2">' + card('Money by ' + aw(), ch) + card('Share of VGF received that is used', hbars(util, { max: 100, fmt: v => v + '%' })) + '</div><div style="height:16px"></div>' +
+    card('🤝 CLF-wise details', tb, xlBtn('vgf')) + extras('vgf');
+}
+
+ 
+
+function finUnits() {
+  const a = D.apps && D.apps.fin; if (!a || !a.ok) return [];
+  if (!DIST) return a.units;
+  const dp = {}; PGB.filter(inD).forEach(b => dp[place(b.dpmu)] = 1); dp[DIST] = 1;
+  return a.units.filter(u => dp[place(u.code)] || dp[place(u.name)]);
+}
+function vFin() {
+  const a = D.apps && D.apps.fin; if (!a || !a.ok) return '<h2>💰 Financial Database</h2>' + appNote('fin') + extras('fin');
+  const u = finUnits(), all = !DIST || !u.length ? a.units : u;
+  const rec = sum(all, 'rec'), exp = sum(all, 'exp'), uc = sum(all, 'uc'), ucp = Math.max(0, exp - uc), bank = sum(all, r => r.bank);
+  const S = a.state || {};
+  const C = '#d97706';
+  const k = kc(rs(rec), 'funds received (net of refunds)', DIST ? esc(all.map(x => x.name).join(', ')) : 'all DMMUs and SMMU', C) + kc(rs(exp), 'spent', pcs(exp, rec) + ' of funds received', C) +
+    kc(rs(rec - exp), 'unspent balance', '', C) + kc(rs(uc), 'UC submitted', pcs(uc, exp) + ' of spending covered', C) + kc(rs(ucp), 'UC pending', 'spent but no UC yet', C) +
+    kc(rs(sum(all, 'interest')), 'bank interest earned', rs(sum(all, 'refundsOut')) + ' refunded (no head)', C) + kc(rs(bank), 'bank balance (latest entered)', '', C) +
+    kc(fmt(sum(all, 'notSubmitted')), 'monthly reports not submitted', fmt(sum(all, 'awaitingApproval')) + ' waiting for PIU approval', C) +
+    (DIST ? '' : kc(rs(S.pmuReceived), 'PIU: received from PMU', rs(S.ucToPmu) + ' UC sent to PMU', C));
+  const byUnit = hmulti(all.map(x => x.name), [{ name: 'Received', color: 'var(--q2)', vals: all.map(x => x.rec) }, { name: 'Spent', color: 'var(--s-wc)', vals: all.map(x => x.exp) }, { name: 'UC submitted', color: 'var(--q4)', vals: all.map(x => x.uc) }], { group: 1, fmt: rs, lw: 110 });
+  const hs = a.heads.map(h => ({ name: h.code + ' ' + h.name, rec: sum(all, x => (x.heads[h.code] || [0, 0])[0]), exp: sum(all, x => (x.heads[h.code] || [0, 0])[1]) }));
+  const byHead = hmulti(hs.map(h => h.name), [{ name: 'Received', color: 'var(--q2)', vals: hs.map(h => h.rec) }, { name: 'Spent', color: 'var(--s-wc)', vals: hs.map(h => h.exp) }], { group: 1, fmt: rs, lw: 190 });
+  const ms = a.months || [], mexp = ms.map((m, i) => sum(all, x => (x.monthly[i] || [0, 0])[1])), mrec = ms.map((m, i) => sum(all, x => (x.monthly[i] || [0, 0])[0]));
+  const last = ms.slice(-18), off = ms.length - last.length;
+  const monthly = cols(last.map(monLabel), last.map((m, i) => mexp[off + i]), { color: '#f47230', fmt: rs, extra: i => rs(mrec[off + i]) + ' received' });
+  const ucItems = all.map(x => ({ label: x.name, value: Math.max(0, x.exp - x.uc), tip: x.name + ': ' + rs(Math.max(0, x.exp - x.uc)) + ' spent without UC · last UC ' + (x.lastUC || 'never') })).sort((p, q) => q.value - p.value);
+  const tu = table('fin', 'Funds by DMMU', [
+    { h: 'Unit', v: r => r.name }, { h: 'Received (₹)', v: r => r.rec, n: 1, s: 1, f: rs }, { h: 'Spent (₹)', v: r => r.exp, n: 1, s: 1, f: rs },
+    { h: '% spent', v: r => pc(r.exp, r.rec), n: 1, f: v => v + '%', s: 1, tot: rr => pc(sum(rr, 'exp'), sum(rr, 'rec')) }, { h: 'Balance (₹)', v: r => r.rec - r.exp, n: 1, s: 1, f: rs },
+    { h: 'UC submitted (₹)', v: r => r.uc, n: 1, s: 1, f: rs }, { h: 'UC pending (₹)', v: r => Math.max(0, r.exp - r.uc), n: 1, s: 1, f: rs }, { h: 'Last UC', v: r => r.lastUC || '–' },
+    { h: 'Interest (₹)', v: r => r.interest, n: 1, s: 1, f: rs }, { h: 'Bank balance (₹)', v: r => r.bank === null ? '' : r.bank, n: 1, s: 1, f: v => v === '' ? '–' : rs(v) }, { h: 'Bank as of', v: r => r.bankMonth ? monLabel(r.bankMonth) : '–' },
+    { h: 'Reports not submitted', v: r => r.notSubmitted, n: 1, s: 1 }, { h: 'Waiting approval', v: r => r.awaitingApproval, n: 1, s: 1 }], all);
+  const th = table('finh', 'Funds by head of account', [{ h: 'Head of account', v: r => r.name }, { h: 'Received (₹)', v: r => r.rec, n: 1, s: 1, f: rs }, { h: 'Spent (₹)', v: r => r.exp, n: 1, s: 1, f: rs },
+    { h: '% spent', v: r => pc(r.exp, r.rec), n: 1, f: v => v + '%', s: 1, tot: rr => pc(sum(rr, 'exp'), sum(rr, 'rec')) }, { h: 'Balance (₹)', v: r => r.rec - r.exp, n: 1, s: 1, f: rs }], hs);
+  return '<h2>💰 Financial Database · ' + esc(distName()) + '</h2><div class="small muted">Fund flow at DMMUs and SMMU – live from the Financial MIS' + (a.asOf ? ' (' + esc(a.asOf) + ')' : '') + '.</div>' +
+    (DIST && !u.length ? '<div class="note info">No DMMU is linked to this district, so all units are shown.</div>' : '') + '<div class="strip">' + k + '</div>' +
+    '<div class="grid2">' + card('Money by unit', byUnit) + card('Money by head of account', byHead) + '</div><div style="height:16px"></div>' +
+    '<div class="grid2">' + card('Spending per month', monthly) + card('UC pending by unit <span class="small muted">(spent, no UC yet)</span>', hbars(ucItems, { fmt: rs, lw: 110, color: 'var(--s-wc)' })) + '</div><div style="height:16px"></div>' +
+    card('Cumulative money received and spent', (function () { let r = 0, e = 0; const cr = [], ce = []; ms.forEach((m, i) => { r += mrec[i]; e += mexp[i]; cr.push(r); ce.push(e); });
+      return lines(ms.map(monLabel), [{ name: 'Received (cumulative)', color: 'var(--q2)', vals: cr }, { name: 'Spent (cumulative)', color: 'var(--s-wc)', vals: ce }], { fmt: rs }) + '<p class="small muted">Counted from ' + (ms.length ? monLabel(ms[0]) : '') + '. The gap between the lines is money received but not yet spent.</p>'; })()) +
+    card('🏢 Unit-wise details', tu, xlBtn('fin')) + card('📒 Head-wise details', th, xlBtn('finh')) + extras('fin');
+}
+
+ 
+function cspRows() { return D.csp && D.csp.rows ? D.csp.rows.filter(inD) : []; }
+function vCSP() {
+  const t = tileOf('csp');
+  if (!D.csp) return '<h2>🧾 CSP Payment Tracker</h2><div class="note">Add the CSP tracker\'s Sheet link in ⚙️ Admin ▸ Systems.</div>' + extras('csp');
+  if (D.csp.error) return '<h2>🧾 CSP Payment Tracker</h2><div class="note err">The CSP tracker could not be read: ' + esc(D.csp.error) + '</div>' + extras('csp');
+  const r = cspRows(), C = '#e8436b', g = groupBy(r, areaOf), cats = g.map(x => x.name);
+  const wr = sum(r, 'wrNo'), pd = sum(r, 'paidNo'), sa = sum(r, 'subAmt'), ra = sum(r, 'recAmt'), due = sum(r, x => x.subAmt === null ? 0 : Math.max(0, x.subAmt - x.recAmt));
+  const k = kc(fmt(sum(r, 'identified')), 'CSPs identified', fmt(sum(r, 'ks')) + ' KS · ' + fmt(sum(r, 'ms')) + ' MS · ' + fmt(sum(r, 'ps')) + ' PS · ' + fmt(sum(r, 'mbk')) + ' MBK', C) +
+    kc(fmt(sum(r, 'active')), 'currently active', pcs(sum(r, 'active'), sum(r, 'identified')) + ' of identified', C) + kc(fmt(sum(r, 'cspPaid')), 'CSPs who got payment', fmt(sum(r, 'cspWR')) + ' submitted work reports', C) +
+    kc(fmt(wr), 'work reports submitted', fmt(pd) + ' paid · ' + fmt(Math.max(0, wr - pd)) + ' pending', C) + kc(rs(ra), 'received by CSPs', 'of ' + rs(sa) + ' claimed', C) + kc(rs(due), 'amount still to be paid', 'blocks where claims are more than payments', C) +
+    kc(fmt(sum(r, 'vc')), 'Village Councils covered', '', C);
+  const cat = hmulti(cats, [{ name: 'Krishi Sakhi', color: 'var(--c1)', vals: g.map(x => sum(x.rows, 'ks')) }, { name: 'Matsya Sakhi', color: 'var(--c2)', vals: g.map(x => sum(x.rows, 'ms')) }, { name: 'Pashu Sakhi', color: 'var(--c3)', vals: g.map(x => sum(x.rows, 'ps')) }, { name: 'MBK', color: 'var(--c4)', vals: g.map(x => sum(x.rows, 'mbk')) }], { lw: 120 });
+  const kinds = [['Krishi Sakhi', 'ks', 'ksAct', 'ksPaid'], ['Matsya Sakhi', 'ms', 'msAct', 'msPaid'], ['Pashu Sakhi', 'ps', 'psAct', 'psPaid'], ['MBK', 'mbk', 'mbkAct', 'mbkPaid']];
+  const funnel = hmulti(kinds.map(x => x[0]), [{ name: 'Identified', color: 'var(--q1)', vals: kinds.map(x => sum(r, x[1])) }, { name: 'Active', color: 'var(--q2)', vals: kinds.map(x => sum(r, x[2])) }, { name: 'Got payment', color: 'var(--q4)', vals: kinds.map(x => sum(r, x[3])) }], { group: 1, lw: 110 });
+  const pend = g.map(x => ({ label: x.name, value: Math.max(0, sum(x.rows, 'wrNo') - sum(x.rows, 'paidNo')), tip: x.name + ': ' + fmt(Math.max(0, sum(x.rows, 'wrNo') - sum(x.rows, 'paidNo'))) + ' work reports not yet paid · ' + rs(Math.max(0, sum(x.rows, 'subAmt') - sum(x.rows, 'recAmt'))) })).sort((p, q) => q.value - p.value);
+  const paid = g.map(x => ({ label: x.name, value: sum(x.rows, 'recAmt'), tip: x.name + ': ' + rs(sum(x.rows, 'recAmt')) + ' received of ' + rs(sum(x.rows, 'subAmt')) + ' claimed' })).sort((p, q) => q.value - p.value);
+  const vc = (D.csp.vcs || []).filter(inD), gv = groupBy(vc, areaOf);
+  const gap = hmulti(gv.map(x => x.name), [{ name: 'No Krishi Sakhi', color: 'var(--c1)', vals: gv.map(x => sum(x.rows, y => y.zero[0])) }, { name: 'No Matsya Sakhi', color: 'var(--c2)', vals: gv.map(x => sum(x.rows, y => y.zero[1])) }, { name: 'No Pashu Sakhi', color: 'var(--c3)', vals: gv.map(x => sum(x.rows, y => y.zero[2])) }], { lw: 120 });
+  const tb = table('csp', 'CSPs by block', [
+    { h: 'District', v: x => x.district }, { h: 'Block', v: x => x.block }, { h: 'VCs', v: x => x.vc, n: 1, s: 1 }, { h: 'KS', v: x => x.ks, n: 1, s: 1 }, { h: 'MS', v: x => x.ms, n: 1, s: 1 }, { h: 'PS', v: x => x.ps, n: 1, s: 1 }, { h: 'MBK', v: x => x.mbk, n: 1, s: 1 },
+    { h: 'Identified', v: x => x.identified, n: 1, s: 1 }, { h: 'Active', v: x => x.active, n: 1, s: 1 }, { h: 'Got payment', v: x => x.cspPaid, n: 1, s: 1 },
+    { h: 'WR submitted', v: x => x.wrNo, n: 1, s: 1 }, { h: 'WR paid', v: x => x.paidNo, n: 1, s: 1 }, { h: 'WR pending', v: x => Math.max(0, num(x.wrNo) - num(x.paidNo)), n: 1, s: 1 },
+    { h: 'Claimed (₹)', v: x => x.subAmt === null ? '' : x.subAmt, n: 1, s: 1, f: v => v === '' ? '⚠️ error' : rs(v) }, { h: 'Received by CSPs (₹)', v: x => x.recAmt, n: 1, s: 1, f: rs },
+    { h: 'To be paid (₹)', v: x => x.subAmt === null ? '' : Math.max(0, x.subAmt - x.recAmt), n: 1, s: 1, f: v => v === '' ? '⚠️' : rs(v) }], r);
+  const tv = vc.length ? table('cspvc', 'VCs without a CSP', [{ h: 'District', v: x => x.district }, { h: 'Block', v: x => x.block }, { h: 'VCs', v: x => x.vc, n: 1, s: 1 },
+    { h: 'No KS', v: x => x.zero[0], n: 1, s: 1 }, { h: 'No MS', v: x => x.zero[1], n: 1, s: 1 }, { h: 'No PS', v: x => x.zero[2], n: 1, s: 1 },
+    { h: '1 KS', v: x => x.one[0], n: 1, s: 1 }, { h: '1 MS', v: x => x.one[1], n: 1, s: 1 }, { h: '1 PS', v: x => x.one[2], n: 1, s: 1 },
+    { h: '2+ KS', v: x => x.more[0], n: 1, s: 1 }, { h: '2+ MS', v: x => x.more[1], n: 1, s: 1 }, { h: '2+ PS', v: x => x.more[2], n: 1, s: 1 }], vc) : '';
+  const err = (D.csp.errors || []).length ? '<div class="note">⚠️ The CSP sheet has formula errors, so these figures are left out: ' + D.csp.errors.map(esc).join('; ') + '. Fix them in the sheet\'s Master Sheet tab.</div>' : '';
+  return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>🧾 CSP Payment Tracker · ' + esc(distName()) + '</h2><div class="small muted">Community Service Providers (Krishi, Matsya and Pashu Sakhis, MBKs) – from the tracker\'s Master Sheet' + (t && t.edited ? ' · sheet updated ' + esc(t.edited) : '') + '. Totals only.</div></div>' +
+    (t && t.sheetUrl ? '<a class="btn sec" href="' + esc(t.sheetUrl) + '" target="_blank" rel="noopener">Open sheet ↗</a>' : '') + '</div>' + err + '<div class="strip">' + k + '</div>' +
+    '<div class="grid2">' + card('CSPs by ' + aw() + ' and type', cat) + card('Identified → active → paid, by type', funnel) + '</div><div style="height:16px"></div>' +
+    '<div class="grid2">' + card('Work reports waiting for payment', hbars(pend, { lw: 120, color: 'var(--s-wc)' })) + card('Paid to CSPs by ' + aw(), hbars(paid, { fmt: rs, lw: 120 })) + '</div><div style="height:16px"></div>' +
+    (vc.length ? card('Village Councils with no CSP of a type', gap) : '') + card('🧾 Block-wise details', tb, xlBtn('csp')) + (tv ? card('🏘️ CSP coverage of Village Councils', tv, xlBtn('cspvc')) : '') + extras('csp');
+}
+
+ 
+const pct1 = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
+function areaStats() {
+  
+  const A = {}, get = (r) => { const n = areaOf(r) || '(not given)', k = place(n) || n; return A[k] = A[k] || { name: n, pg: [], cm: [], vg: [], cs: [], vc: [] }; };
+  PGB.filter(inD).forEach(r => get(r).pg.push(r));
+  cmF().forEach(r => get(r).cm.push(r)); vgF().forEach(r => get(r).vg.push(r));
+  cspRows().forEach(r => get(r).cs.push(r)); ((D.csp && D.csp.vcs) || []).filter(inD).forEach(r => get(r).vc.push(r));
+  return Object.keys(A).map(k => A[k]).sort((a, b) => a.name.localeCompare(b.name));
+}
+const IND = [
+  { h: 'PG funds released %', f: a => { const p = pgAgg(a.pg); return p.amount ? pct1(p.released, p.amount) : null; }, fm: v => v + '%' },
+  { h: 'PGs got WC %', f: a => a.pg.length ? pct1(sum(a.pg, 'wcGiven'), a.pg.length) : null, fm: v => v + '%' },
+  { h: 'Activity started %', f: a => a.pg.length ? pct1(sum(a.pg, 'act'), a.pg.length) : null, fm: v => v + '%' },
+  { h: 'PGs graded %', f: a => a.pg.length ? pct1(sum(a.pg, 'graded'), a.pg.length) : null, fm: v => v + '%' },
+  { h: 'Grade A % (of graded)', f: a => sum(a.pg, 'graded') ? pct1(sum(a.pg, 'A'), sum(a.pg, 'graded')) : null, fm: v => v + '%' },
+  { h: 'Avg marks', f: a => sum(a.pg, 'graded') ? Math.round(sum(a.pg, r => r.graded ? r.marks : 0) / sum(a.pg, 'graded')) : null, fm: v => v },
+  { h: 'Days to EC (lower is better)', f: a => pgAgg(a.pg).ecDays, fm: v => v, rev: 1 },
+  { h: 'CMTC calendar done %', f: a => sum(a.cm, 'planDue') ? pct1(sum(a.cm, 'planDone'), sum(a.cm, 'planDue')) : null, fm: v => v + '%' },
+  { h: 'VGF used %', f: a => sum(a.vg, 'totalReceived') ? pct1(sum(a.vg, 'totalUtilized'), sum(a.vg, 'totalReceived')) : null, fm: v => v + '%' },
+  { h: 'CSPs active %', f: a => sum(a.cs, 'identified') ? pct1(sum(a.cs, 'active'), sum(a.cs, 'identified')) : null, fm: v => v + '%' },
+  { h: 'CSP work reports paid %', f: a => sum(a.cs, 'wrNo') ? pct1(sum(a.cs, 'paidNo'), sum(a.cs, 'wrNo')) : null, fm: v => v + '%' }
+];
+function scorecard() {
+  const ar = areaStats().filter(a => a.pg.length || a.cm.length || a.vg.length || a.cs.length);
+  const ind = IND.filter(c => ar.some(a => c.f(a) !== null));
+  const V = ar.map(a => ind.map(c => c.f(a)));
+  
+  const rk = ind.map((c, j) => { const vals = V.map(r => r[j]).filter(v => v !== null).sort((x, y) => c.rev ? x - y : y - x); return V.map(r => r[j] === null ? null : vals.indexOf(r[j]) + 1); });
+  ar.forEach((a, i) => { const rs2 = rk.map(r => r[i]).filter(v => v !== null); a.avgRank = rs2.length ? rs2.reduce((x, y) => x + y, 0) / rs2.length : 99; a.vals = V[i]; });
+  const order = ar.slice().sort((x, y) => x.avgRank - y.avgRank);
+  const mm = ind.map((c, j) => { const v = V.map(r => r[j]).filter(x => x !== null); return [Math.min(...v), Math.max(...v)]; });
+  TBL.score = { name: areaWord() + ' scorecard', head: ['Rank', areaWord()].concat(ind.map(c => c.h)), rows: order.map((a, i) => [i + 1, a.name].concat(a.vals.map(v => v === null ? '' : v))), cols: [], src: [] };
+  return '<div class="tbl"><table class="heat"><tr><th class="n">Rank</th><th>' + areaWord() + '</th>' + ind.map(c => '<th class="n" style="white-space:normal;min-width:84px">' + esc(c.h) + '</th>').join('') + '</tr>' +
+    order.map((a, i) => '<tr' + (BLK ? '' : ' class="click" onclick="setDist(\'' + esc(a.name).replace(/'/g, '') + '\')"') + '><td class="n"><b>' + (i + 1) + '</b></td><td><b>' + esc(a.name) + '</b></td>' +
+      a.vals.map((v, j) => '<td class="n" style="' + shade(v, mm[j][0], mm[j][1], ind[j].rev) + '" data-tip="' + T(a.name + ' · ' + ind[j].h + ': ' + (v === null ? 'no data' : ind[j].fm(v))) + '">' + (v === null ? '–' : esc(ind[j].fm(v))) + '</td>').join('') + '</tr>').join('') +
+    '</table></div><p class="small muted">Darker = better within each column (for "Days to EC", fewer days is darker). Rank = average of the ' + aw() + '\'s places in all columns. Click a row to look inside it.</p>';
+}
+function findings() {
+  const F = [], add = (lvl, tab, html) => F.push({ lvl: lvl, tab: tab, html: html });
+  const pb = PGB.filter(inD), p = pgAgg(pb), g = groupBy(pb, areaOf).map(x => Object.assign({ name: x.name }, pgAgg(x.rows)));
+  const best = (arr, f, low) => arr.filter(x => f(x) !== null && !isNaN(f(x))).sort((a, b) => low ? f(a) - f(b) : f(b) - f(a))[0];
+  if (p.pgs) {
+    add(p.released / (p.amount || 1) >= .9 ? 'ok' : 'warn', 'pg', '<b>' + pcs(p.released, p.amount) + '</b> of the money sanctioned for PGs (' + rs(p.amount) + ') has reached them.');
+    const lo = best(g.filter(x => x.amount), x => x.released / x.amount, 1);
+    if (lo && g.length > 1) add('warn', 'pg', 'Slowest ' + aw() + ' on releases: <b>' + esc(lo.name) + '</b> – ' + pcs(lo.released, lo.amount) + ' released (' + rs(lo.amount - lo.released) + ' still to go).');
+    if (p.ecStuck + p.wcStuck) add('bad', 'pg', '<b>' + fmt(p.ecStuck) + '</b> PGs have EC sanctioned but not released, and <b>' + fmt(p.wcStuck) + '</b> have WC sanctioned but not released.');
+    if (p.idleWC) add('warn', 'pg', '<b>' + fmt(p.idleWC) + '</b> PGs received Working Capital but have not started their activity.');
+    if (p.ecDays !== null) { const sl = best(g, x => x.ecDays); add('info', 'pg', 'Establishment Cost reaches a PG <b>' + p.ecDays + ' days</b> after sanction on average' + (sl && g.length > 1 ? '; slowest: <b>' + esc(sl.name) + '</b> (' + sl.ecDays + ' days).' : '.')); }
+    if (p.graded) {
+      add(p.graded / p.pgs >= .8 ? 'ok' : 'warn', 'pg', '<b>' + fmt(p.graded) + '</b> of ' + fmt(p.pgs) + ' PGs are graded (' + pcs(p.graded, p.pgs) + '); <b>' + fmt(p.A) + '</b> got grade A and <b>' + fmt(p.Fail) + '</b> failed. Average marks: <b>' + Math.round(p.marks / p.graded) + '</b>.');
+      const wk = (D.pg.markNames || []).map((n, i) => ({ n: n, v: Math.round(p.gm[i] / (p.graded * D.pg.markMax[i]) * 100) })).sort((a, b) => a.v - b.v).slice(0, 3);
+      add('bad', 'pg', 'Weakest gradation areas: ' + wk.map(w => '<b>' + esc(w.n) + '</b> (' + w.v + '%)').join(', ') + ' – these need training and support.');
+      const fl = best(g.filter(x => x.graded >= 5), x => x.Fail / x.graded);
+      if (fl && fl.Fail && g.length > 1) add('warn', 'pg', 'Most failed PGs (share of graded): <b>' + esc(fl.name) + '</b> – ' + fmt(fl.Fail) + ' of ' + fmt(fl.graded) + ' (' + pcs(fl.Fail, fl.graded) + ').');
+    }
+    if (p.awcProp) add(p.awcProp - p.awcSanc ? 'warn' : 'ok', 'pg', 'Additional ₹3 lakh WC (ARDD PGs): <b>' + fmt(p.awcProp) + '</b> proposals, <b>' + fmt(p.awcSanc) + '</b> sanctioned (' + rs(p.awcAmt) + '), <b>' + fmt(p.awcProp - p.awcSanc) + '</b> still waiting; money has reached <b>' + fmt(p.awcPg) + '</b> PGs.');
+    const gc = groupBy(pb, 'commodity').map(c => ({ n: c.name, k: c.rows.length, a: sum(c.rows, 'A'), gr: sum(c.rows, 'graded') })).sort((a, b) => b.k - a.k);
+    if (gc.length) add('info', 'pg', 'Main commodity: <b>' + esc(gc[0].n) + '</b> (' + fmt(gc[0].k) + ' PGs, ' + pcs(gc[0].k, p.pgs) + ').' + (gc.length > 1 ? ' Next: ' + gc.slice(1, 3).map(c => esc(c.n) + ' (' + fmt(c.k) + ')').join(', ') + '.' : ''));
+  }
+  const cm = cmF();
+  if (cm.length) {
+    const due = sum(cm, 'planDue'), done = sum(cm, 'planDone'), od = cm.filter(r => num(r.planOverdue) > 0);
+    add(due && done / due >= .8 ? 'ok' : 'warn', 'cmtc', 'CMTCs have held <b>' + pcs(done, due) + '</b> of the training batches due so far this year' + (od.length ? '; <b>' + od.length + '</b> CMTCs have overdue batches (' + fmt(sum(od, 'planOverdue')) + ').' : '.'));
+    const now = new Date(), idle = cm.filter(r => r.operational && (!r.lastTraining || (now - new Date(r.lastTraining)) / 864e5 > 60));
+    if (idle.length) add('bad', 'cmtc', '<b>' + idle.length + '</b> operational CMTCs held no training in the last 60 days: ' + idle.slice(0, 6).map(r => esc(r.cmtc_name || r.block)).join(', ') + (idle.length > 6 ? '…' : '') + '.');
+    const av = sum(cm, 'available'); if (av) add('info', 'cmtc', 'CMTCs hold <b>' + rs(av) + '</b> unspent; they have received ' + rs(sum(cm, 'recvTotal')) + ' and spent ' + rs(sum(cm, 'capexSpent') + sum(cm, 'opexSpent')) + '.');
+  }
+  const vg = vgF();
+  if (vg.length) {
+    const rec = vg.filter(r => num(r.totalReceived) > 0), noLoan = rec.filter(r => !num(r.released));
+    add('info', 'vgf', '<b>' + rec.length + '</b> of ' + vg.length + ' CLFs have received VGF (' + rs(sum(vg, 'totalReceived')) + '); ' + rs(sum(vg, 'released')) + ' has been lent to ' + fmt(sum(vg, 'pgCount')) + ' PGs.');
+    if (noLoan.length) add('bad', 'vgf', '<b>' + noLoan.length + '</b> CLFs received VGF but have not given any loan to PGs yet: ' + noLoan.slice(0, 6).map(r => esc(r.name)).join(', ') + (noLoan.length > 6 ? '…' : '') + '.');
+    const rp = sum(vg, 'repaid'), rl = sum(vg, 'released'); if (rl) add(rp / rl > .3 ? 'ok' : 'warn', 'vgf', 'PGs have repaid <b>' + pcs(rp, rl) + '</b> of VGF loans; ' + rs(sum(vg, 'outstanding')) + ' is outstanding.');
+  }
+  const fa = D.apps && D.apps.fin;
+  if (fa && fa.ok) {
+    const u = finUnits(), all = !DIST || !u.length ? fa.units : u, rec = sum(all, 'rec'), exp = sum(all, 'exp'), uc = sum(all, 'uc');
+    add(exp / (rec || 1) >= .8 ? 'ok' : 'warn', 'fin', 'DMMUs / SMMU have spent <b>' + pcs(exp, rec) + '</b> of the ' + rs(rec) + ' received; ' + rs(rec - exp) + ' is unspent.');
+    const top = all.slice().sort((a, b) => (b.exp - b.uc) - (a.exp - a.uc))[0];
+    if (exp - uc > 0) add('bad', 'fin', '<b>' + rs(exp - uc) + '</b> has been spent without a UC yet' + (top ? '; most with <b>' + esc(top.name) + '</b> (' + rs(top.exp - top.uc) + ', last UC ' + esc(top.lastUC || 'never') + ').' : '.'));
+    const ns = all.filter(x => x.notSubmitted); if (ns.length) add('warn', 'fin', 'Monthly reports not submitted: ' + ns.map(x => esc(x.name) + ' (' + x.notSubmitted + ')').join(', ') + '.');
+  }
+  const cs = cspRows();
+  if (cs.length) {
+    const wr = sum(cs, 'wrNo'), pd = sum(cs, 'paidNo'), due = sum(cs, x => x.subAmt === null ? 0 : Math.max(0, x.subAmt - x.recAmt));
+    add(sum(cs, 'active') / (sum(cs, 'identified') || 1) >= .85 ? 'ok' : 'warn', 'csp', '<b>' + pcs(sum(cs, 'active'), sum(cs, 'identified')) + '</b> of identified CSPs are active (' + fmt(sum(cs, 'active')) + ' of ' + fmt(sum(cs, 'identified')) + ').');
+    if (wr - pd > 0) { const tb = cs.slice().sort((a, b) => (b.wrNo - b.paidNo) - (a.wrNo - a.paidNo))[0]; add('bad', 'csp', '<b>' + fmt(wr - pd) + '</b> CSP work reports are waiting for payment (' + rs(due) + ')' + (tb ? '; most in <b>' + esc(tb.block) + '</b> (' + fmt(tb.wrNo - tb.paidNo) + ').' : '.')); }
+    const vc = ((D.csp && D.csp.vcs) || []).filter(inD);
+    if (vc.length) { const z = [0, 1, 2].map(i => sum(vc, r => r.zero[i])); add('warn', 'csp', 'Village Councils with no Krishi Sakhi: <b>' + z[0] + '</b>, no Matsya Sakhi: <b>' + z[1] + '</b>, no Pashu Sakhi: <b>' + z[2] + '</b> (of ' + fmt(sum(vc, 'vc')) + ' VCs).'); }
+    if ((D.csp.errors || []).length) add('bad', 'csp', 'The CSP tracker has formula errors: ' + D.csp.errors.map(esc).join('; ') + '.');
+  }
+  return F;
+}
+function attention() {
+  const ar = areaStats(), now = new Date();
+  const rows = ar.map(a => ({ name: a.name,
+    ecStuck: a.pg.filter(r => r.ecSanc && !r.ecGiven).length, wcStuck: a.pg.filter(r => r.wcSanc && !r.wcGiven).length, idleWC: a.pg.filter(r => r.wcGiven && !r.act).length,
+    awcWait: a.pg.filter(r => r.awcProp && ['Proposal received', 'At CLF', 'At Block', 'At DPMU / DMMU'].indexOf(r.awcStage) >= 0).length,
+    fail: sum(a.pg, 'Fail'), notGraded: a.pg.filter(r => !r.graded).length,
+    cmOver: sum(a.cm, 'planOverdue'), cmIdle: a.cm.filter(r => r.operational && (!r.lastTraining || (now - new Date(r.lastTraining)) / 864e5 > 60)).length,
+    vgNoLoan: a.vg.filter(r => num(r.totalReceived) > 0 && !num(r.released)).length, vgOut: sum(a.vg, 'outstanding'),
+    cspWR: sum(a.cs, r => Math.max(0, num(r.wrNo) - num(r.paidNo))), vcNoCSP: sum(a.vc, r => r.zero[0] + r.zero[1] + r.zero[2]) }));
+  return table('attn', 'Needs attention by ' + aw(), [{ h: areaWord(), v: r => r.name },
+    { h: 'EC sanctioned, not released', v: r => r.ecStuck, n: 1, s: 1 }, { h: 'WC sanctioned, not released', v: r => r.wcStuck, n: 1, s: 1 }, { h: 'Got WC, activity not started', v: r => r.idleWC, n: 1, s: 1 }, { h: 'Addl ₹3L WC not sanctioned', v: r => r.awcWait, n: 1, s: 1 },
+    { h: 'Failed grade', v: r => r.fail, n: 1, s: 1 }, { h: 'Not graded yet', v: r => r.notGraded, n: 1, s: 1 }, { h: 'CMTC overdue batches', v: r => r.cmOver, n: 1, s: 1 }, { h: 'CMTCs idle 60+ days', v: r => r.cmIdle, n: 1, s: 1 },
+    { h: 'CLFs: VGF but no loans', v: r => r.vgNoLoan, n: 1, s: 1 }, { h: 'VGF outstanding (₹)', v: r => r.vgOut, n: 1, s: 1, f: rs }, { h: 'CSP reports unpaid', v: r => r.cspWR, n: 1, s: 1 }, { h: 'VC gaps (no KS / MS / PS)', v: r => r.vcNoCSP, n: 1, s: 1 }],
+    rows, { click: pgClick() });
+}
+function vInsights() {
+  const F = findings(), ic = { ok: '✅', warn: '⚠️', bad: '🔴', info: '💬' }, nm = { pg: 'PG', cmtc: 'CMTC', vgf: 'VGF', fin: 'Finance', csp: 'CSP' };
+  const list = '<div class="finds">' + F.map(f => '<div class="find ' + f.lvl + '"><span>' + ic[f.lvl] + '</span><div>' + f.html + ' <a class="small" onclick="go(\'' + f.tab + '\')">' + nm[f.tab] + ' details ›</a></div></div>').join('') + '</div>';
+  return '<h2>💡 Key findings · ' + esc(distName()) + '</h2><div class="small muted">Worked out automatically from the latest figures of all five systems. They change with the filters above.</div><div style="height:10px"></div>' +
+    card('What stands out', F.length ? list : '<p class="muted">No figures yet.</p>') +
+    card('🏆 ' + areaWord() + ' scorecard – who is ahead, who needs support', scorecard(), xlBtn('score')) +
+    card('🚩 Needs attention, by ' + aw(), attention(), xlBtn('attn'));
+}
+
+ 
+let AN = { ds: 'pg', r: 'district', c: '', m: 'count', chart: 'bar', sort: 'v' };
+const yn = v => v ? 'Yes' : 'No';
+const DS = {
+  pg: { name: 'Producer Groups', rows: () => PGB.filter(inD),
+    dims: { district: ['District', distLabel], block: ['Block', 'block'], dpmu: ['DPMU', 'dpmu'], clf: ['CLF', 'clf'], commodity: ['Commodity', 'commodity'], grade: ['Grade', 'gradeL'], ec: ['EC stage', 'ecStage'], wc: ['WC stage', 'wcStage'],
+      status: ['PG status', 'statusL'], size: ['PG size (members)', 'sizeL'], year: ['Year of formation', r => r.formYear || 'Not given'], act: ['Activity started', r => yn(r.act)], vgf: ['VGF sanctioned', r => yn(r.vgfSanc)], bor: ['BOR installed', r => yn(r.bor)], csp: ['CSP selected', r => yn(r.csp)], awc: ['Additional ₹3 lakh WC', 'awcL'] },
+    meas: { count: ['Number of PGs', r => r.length], members: ['PG members', r => sum(r, 'members')], amount: ['Sanctioned (₹)', r => sum(r, 'amount'), rs], released: ['Released (₹)', r => sum(r, 'released'), rs],
+      relpc: ['% of sanctioned released', r => pct1(sum(r, 'released'), sum(r, 'amount')), v => v === null ? '–' : v + '%', 1], ecAmt: ['EC released (₹)', r => sum(r, 'ecAmt'), rs], wcAmt: ['WC released (₹)', r => sum(r, 'wcAmt'), rs],
+      vgfAmt: ['VGF sanctioned (₹)', r => sum(r, 'vgfAmt'), rs], loan: ['Members who took loans', r => sum(r, 'loanMembers')], graded: ['PGs graded', r => sum(r, 'graded')],
+      marks: ['Average marks', r => { const g = r.filter(x => x.graded); return g.length ? Math.round(sum(g, 'marks') / g.length) : null; }, v => v === null ? '–' : v, 1],
+      ecDays: ['Days from EC sanction to PG (avg)', r => pgAgg(r).ecDays, v => v === null ? '–' : v, 1], actpc: ['% with activity started', r => pct1(sum(r, 'act'), r.length), v => v === null ? '–' : v + '%', 1],
+      awcProp: ['Additional WC proposals', r => sum(r, 'awcProp')], awcAmt: ['Additional WC sanctioned (₹)', r => sum(r, 'awcAmt'), rs] } },
+  cmtc: { name: 'CMTCs', rows: () => cmF(), dims: { district: ['District', distLabel], block: ['Block', 'block'], dpmu: ['DPMU', 'dpmu'], status: ['Status', 'status'] },
+    meas: { count: ['Number of CMTCs', r => r.length], trainings: ['Trainings', r => sum(r, 'trainings')], participants: ['Participants', r => sum(r, 'participants')], tresp: ['TRESP trainings', r => sum(r, 'trespTrainings')],
+      recv: ['Funds received (₹)', r => sum(r, 'recvTotal'), rs], spent: ['Spent (₹)', r => sum(r, 'capexSpent') + sum(r, 'opexSpent'), rs], avail: ['Available (₹)', r => sum(r, 'available'), rs], staff: ['Staff', r => sum(r, 'activeStaff')],
+      cal: ['Calendar done %', r => pct1(sum(r, 'planDone'), sum(r, 'planDue')), v => v === null ? '–' : v + '%', 1] } },
+  vgf: { name: 'CLFs (VGF)', rows: () => vgF(), dims: { district: ['District', distLabel], block: ['Block', 'block'], dpmu: ['DPMU', 'dpmu'], mclf: ['MCLF', r => r.mclf || 'No'], recv: ['VGF received', r => yn(num(r.totalReceived) > 0)] },
+    meas: { count: ['Number of CLFs', r => r.length], sanc: ['VGF sanctioned (₹)', r => sum(r, 'vgfSanctionedAmt'), rs], recv: ['Received (₹)', r => sum(r, 'totalReceived'), rs], released: ['Loans released (₹)', r => sum(r, 'released'), rs],
+      repaid: ['Repaid (₹)', r => sum(r, 'repaid'), rs], out: ['Outstanding (₹)', r => sum(r, 'outstanding'), rs], bal: ['Balance (₹)', r => sum(r, 'balance'), rs], pgs: ['PGs with loans', r => sum(r, 'pgCount')], staff: ['Staff', r => sum(r, 'staff')],
+      used: ['% of VGF used', r => pct1(sum(r, 'totalUtilized'), sum(r, 'totalReceived')), v => v === null ? '–' : v + '%', 1] } },
+  csp: { name: 'CSPs (by block)', rows: () => cspRows(), dims: { district: ['District', distLabel], block: ['Block', 'block'], dpmu: ['DPMU', 'dpmu'] },
+    meas: { identified: ['CSPs identified', r => sum(r, 'identified')], active: ['CSPs active', r => sum(r, 'active')], ks: ['Krishi Sakhi', r => sum(r, 'ks')], ms: ['Matsya Sakhi', r => sum(r, 'ms')], ps: ['Pashu Sakhi', r => sum(r, 'ps')], mbk: ['MBK', r => sum(r, 'mbk')],
+      wr: ['Work reports submitted', r => sum(r, 'wrNo')], pend: ['Work reports unpaid', r => sum(r, x => Math.max(0, num(x.wrNo) - num(x.paidNo)))], rec: ['Paid to CSPs (₹)', r => sum(r, 'recAmt'), rs],
+      actpc: ['% active', r => pct1(sum(r, 'active'), sum(r, 'identified')), v => v === null ? '–' : v + '%', 1] } },
+  fin: { name: 'Finance (DMMU units)', rows: () => (D.apps && D.apps.fin && D.apps.fin.ok) ? finUnits() : [], dims: { unit: ['Unit', 'name'] },
+    meas: { rec: ['Received (₹)', r => sum(r, 'rec'), rs], exp: ['Spent (₹)', r => sum(r, 'exp'), rs], uc: ['UC submitted (₹)', r => sum(r, 'uc'), rs], ucp: ['UC pending (₹)', r => sum(r, x => Math.max(0, x.exp - x.uc)), rs],
+      int: ['Interest (₹)', r => sum(r, 'interest'), rs], bank: ['Bank balance (₹)', r => sum(r, 'bank'), rs], sp: ['% spent', r => pct1(sum(r, 'exp'), sum(r, 'rec')), v => v === null ? '–' : v + '%', 1] } }
+};
+function anSet(k, v) { AN[k] = v; if (k === 'ds') { const d = DS[v]; AN.r = Object.keys(d.dims)[0]; AN.c = ''; AN.m = Object.keys(d.meas)[0]; } draw(); }
+function vAnalyse() {
+  const d = DS[AN.ds], data = d.rows(), dk = d.dims[AN.r] ? AN.r : Object.keys(d.dims)[0], m = d.meas[AN.m] || d.meas[Object.keys(d.meas)[0]];
+  const key = (spec, r) => { const k = spec[1]; const v = typeof k === 'function' ? k(r) : r[k]; return v === '' || v === undefined || v === null ? '(not given)' : String(v); };
+  const opt = (o, v, on) => '<select onchange="' + on + '">' + o.map(x => '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select>';
+  const ctl = '<div class="anbar">' +
+    '<label class="fl"><span>Data</span>' + opt(Object.keys(DS).map(k => [k, DS[k].name]), AN.ds, "anSet('ds',this.value)") + '</label>' +
+    '<label class="fl"><span>Rows</span>' + opt(Object.keys(d.dims).map(k => [k, d.dims[k][0]]), dk, "anSet('r',this.value)") + '</label>' +
+    '<label class="fl"><span>Split by</span>' + opt([['', '— nothing —']].concat(Object.keys(d.dims).filter(k => k !== dk).map(k => [k, d.dims[k][0]])), AN.c, "anSet('c',this.value)") + '</label>' +
+    '<label class="fl"><span>Show</span>' + opt(Object.keys(d.meas).map(k => [k, d.meas[k][0]]), AN.m in d.meas ? AN.m : Object.keys(d.meas)[0], "anSet('m',this.value)") + '</label>' +
+    '<label class="fl"><span>Chart</span>' + opt([['bar', 'Bars'], ['stack', 'Stacked'], ['pct', 'Stacked 100%'], ['group', 'Side by side'], ['heat', 'Heat map'], ['none', 'Table only']], AN.chart, "anSet('chart',this.value)") + '</label>' +
+    '<label class="fl"><span>Order</span>' + opt([['v', 'Biggest first'], ['a', 'A to Z']], AN.sort, "anSet('sort',this.value)") + '</label></div>';
+  if (!data.length) return '<h2>🧮 Analyse</h2>' + ctl + '<div class="note">No data for this selection.</div>';
+  const fm = m[2] || fmt, ratio = !!m[3];
+  let G = groupBy(data, r => key(d.dims[dk], r));
+  G.forEach(x => x.val = m[1](x.rows));
+  if (AN.sort === 'v') G.sort((a, b) => num(b.val) - num(a.val));
+  const C = AN.c && d.dims[AN.c] ? uniq(data, r => key(d.dims[AN.c], r)).slice(0, 12) : [];
+  const cell = (x, c) => m[1](x.rows.filter(r => key(d.dims[AN.c], r) === c));
+  let chart = '';
+  const PAL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647', '#84b9f3', '#1757ac', '#a3a3a3', '#5c5c5c'];
+  if (AN.chart === 'heat' && C.length) chart = heat(G.map(x => x.name), C, (ri, ci) => cell(G[ri], C[ci]), { fmt: fm });
+  else if (AN.chart !== 'none') {
+    if (C.length && AN.chart !== 'bar' && !ratio) chart = hmulti(G.slice(0, 40).map(x => x.name), C.map((c, i) => ({ name: c, color: PAL[i % PAL.length], vals: G.slice(0, 40).map(x => cell(x, c)) })), { fmt: fm, pct: AN.chart === 'pct', group: AN.chart === 'group', lw: 160 });
+    else if (C.length && ratio && AN.chart !== 'bar') chart = hmulti(G.slice(0, 30).map(x => x.name), C.map((c, i) => ({ name: c, color: PAL[i % PAL.length], vals: G.slice(0, 30).map(x => cell(x, c) || 0) })), { fmt: fm, group: 1, lw: 160 });
+    else chart = hbars(G.slice(0, 40).map(x => ({ label: x.name, value: num(x.val), tip: x.name + ': ' + fm(x.val) + ' · ' + fmt(x.rows.length) + ' records' })), { fmt: fm, lw: 170 });
+    if (G.length > 40) chart += '<p class="small muted">The chart shows the first 40 rows; the table has all ' + G.length + '.</p>';
+  }
+  const cl = [{ h: d.dims[dk][0], v: x => x.name }];
+  if (C.length) C.forEach(c => cl.push({ h: c, v: x => { const v = cell(x, c); return v === null ? '' : v; }, n: 1, f: v => v === '' ? '–' : fm(v), s: 1, tot: gs => { const v = m[1](data.filter(r => key(d.dims[AN.c], r) === c)); return v === null ? '' : v; } }));
+  cl.push({ h: C.length ? 'All' : m[0], v: x => x.val === null ? '' : x.val, n: 1, f: v => v === '' ? '–' : fm(v), s: 1, tot: () => { const v = m[1](data); return v === null ? '' : v; } });
+  if (!ratio) cl.push({ h: 'Share', v: x => pct1(num(x.val), num(m[1](data))) || 0, n: 1, f: v => v + '%' });
+  cl.push({ h: 'Records', v: x => x.rows.length, n: 1, s: 1 });
+  const title = m[0] + ' by ' + d.dims[dk][0].toLowerCase() + (C.length ? ', split by ' + d.dims[AN.c][0].toLowerCase() : '');
+  return '<h2>🧮 Analyse</h2><div class="small muted">Pick the data, how to group it and what to show – the chart and the table are built for you and follow the filters above. Then download them as Excel.</div>' + ctl +
+    (chart ? card(esc(title) + ' · ' + esc(distName()), chart) : '') + card('Table: ' + esc(title), table('an', title.slice(0, 28), cl, G), xlBtn('an'));
+}
+
+ 
+function extras(key) {
+  const t = tileOf(key); if (!t) return '';
+  let h = '';
+  if (['pg', 'cmtc', 'vgf'].indexOf(key) >= 0 && t.figures.length) h += '<h3 style="margin-top:6px">More figures</h3><div class="strip">' + t.figures.map(f => kc(esc(fval(f)), f.label, f.note, t.color)).join('') + '</div>';
+  (t.tables || []).forEach((tb, i) => {
+    const id = key + '_t' + i;
+    if (tb.error || !tb.rows.length) { h += card(esc(tb.label), '<div class="note">' + esc(tb.error || 'This range is empty.') + '</div>'); return; }
+    const head = tb.rows[0].map(String), body = tb.rows.slice(1);
+    const isN = head.map((_, c) => body.length && body.every(r => r[c] === '' || typeof r[c] === 'number'));
+    h += card(esc(tb.label) + (tb.note ? ' <span class="small muted">' + esc(tb.note) + '</span>' : ''),
+      table(id, tb.label, head.map((hh, c) => ({ h: hh || ' ', v: r => r[c] === undefined ? '' : r[c], n: isN[c], f: isN[c] ? (v => v === '' ? '' : fmt(Math.round(v * 100) / 100)) : null })), body), xlBtn(id));
+  });
+  return h;
+}
+function vOther(key) {
+  const t = tileOf(key); if (!t) return '<div class="note">Not found.</div>';
+  const open = (t.appUrl ? '<a class="btn" href="' + esc(t.appUrl) + '" target="_blank" rel="noopener">🔐 Open app</a> ' : '') + (t.sheetUrl ? '<a class="btn sec" href="' + esc(t.sheetUrl) + '" target="_blank" rel="noopener">Open sheet ↗</a>' : '');
+  const k = t.figures.length ? '<div class="strip">' + t.figures.map(f => kc(esc(fval(f)), f.label, f.note, t.color)).join('') + '</div>' : '';
+  const body = k + extras(key).replace(/^<h3[^>]*>More figures<\/h3><div class="strip">[\s\S]*?<\/div>/, '');
+  return '<div class="hd" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>' + esc(t.icon) + ' ' + esc(t.name) + '</h2><div class="small muted">' + esc(t.description) + (t.edited ? ' · sheet updated ' + esc(t.edited) : '') + '</div></div><div>' + open + '</div></div>' +
+    (DIST ? '<div class="note info">These figures come straight from the sheet and are not split by area.</div>' : '') +
+    (body || '<div class="note">No figures yet. An Admin can add figures or whole tables from this sheet in ⚙️ Admin ▸ Figures.</div>');
+}
+
+ 
+function xlRows(id) { const t = TBL[id]; return [[{ v: t.name + ' · ' + distName() + ' · ' + D.asOf, title: 1 }], [], t.head].concat(t.rows); }
+function xlOne(id) { XL.save([{ name: TBL[id].name, rows: xlRows(id), headerRow: 2 }], 'TRESP ' + TBL[id].name + ' ' + distName()); }
+function xlAll() {
+  if (!D) return;
+  const keep = TAB, sheets = [];
+  ['home', 'pg', 'cmtc', 'vgf'].concat((D.tiles || []).map(t => t.key)).filter((x, i, a) => a.indexOf(x) === i).forEach(tab => {
+    TAB = tab; draw(); Object.keys(TBL).forEach(id => { if (!sheets.some(s => s.id === id)) sheets.push({ id: id, name: TBL[id].name, rows: xlRows(id), headerRow: 2 }); });
+  });
+  TAB = keep; draw();
+  XL.save(sheets, 'TRESP MIS dashboard ' + distName() + ' ' + D.asOf.slice(0, 10));
+}
+
+ 
+function admin() {
+  if (window.HUB_API) { window.open(window.HUB_API, '_blank'); return; }   
+  if (TOKEN) return viewSettings();
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'lm';
+  m.innerHTML = '<div class="box"><h3>⚙️ Admin login</h3><p class="small muted">Only for changing the dashboard settings. Use an Admin login of the PG Database app.</p>' +
+    '<input id="lu" placeholder="User ID" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password"><div id="lerr" class="note err hide"></div>' +
+    '<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" onclick="$(\'lm\').remove()">Cancel</button><button class="btn" onclick="doLogin()">Log in</button></div></div>';
+  document.body.appendChild(m); $('lu').focus();
+  $('lp').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+}
+function doLogin() {
+  $('lerr').classList.add('hide');
+  call('hubLogin', $('lu').value, $('lp').value).then(r => { TOKEN = r.token; try { sessionStorage.setItem('hubTok', TOKEN); } catch (e) {} $('lm').remove(); viewSettings(); })
+    .catch(e => { $('lerr').textContent = e.message; $('lerr').classList.remove('hide'); });
+}
+function adminOut() { call('hubLogout', TOKEN); TOKEN = null; try { sessionStorage.removeItem('hubTok'); } catch (e) {} draw(); }
+function viewSettings() {
+  call('hubSettings', TOKEN).then(s => { SET = s; drawSettings(); }).catch(e => { toast(e.message); if (!TOKEN) admin(); });
+}
+function drawSettings(msg) {
+  $('tabs').innerHTML = '<a onclick="draw()">‹ Back to the dashboard</a>';
+  const L = SET.links, F = SET.figures, keys = L.map(l => l.key);
+  const inp = (arr, i, k, ph, w) => '<input value="' + esc(arr[i][k]) + '" placeholder="' + esc(ph || '') + '" oninput="SET.' + (arr === L ? 'links' : 'figures') + '[' + i + '].' + k + '=this.value"' + (w ? ' style="min-width:' + w + 'px"' : '') + '>';
+  const sel = (arr, i, k, opts) => '<select style="min-width:' + (k === 'key' ? 90 : 95) + 'px" onchange="SET.' + (arr === L ? 'links' : 'figures') + '[' + i + '].' + k + '=this.value">' + opts.map(o => '<option' + (String(arr[i][k] || (k === 'connect' ? 'Yes' : '')) === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
+  const mv = (kind, i, d) => '<button class="btn sec sm" onclick="mv(\'' + kind + '\',' + i + ',' + d + ')">' + (d < 0 ? '↑' : '↓') + '</button>';
+  $('main').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2>⚙️ Settings</h2><div><button class="btn sec" onclick="adminOut()">Log out</button> <button class="btn sec" onclick="draw()">‹ Back</button> <button class="btn" onclick="saveSettings()">💾 Save</button></div></div>' + (msg || '') +
+    '<div class="note info">This dashboard is open: anyone with its link can see the totals, without a password. It shows no names of members, phone numbers or account numbers. Entering and changing data always needs a login in each app.</div>' +
+    '<div class="card"><h3>🌐 Short, clean web address (GitHub Pages – free)</h3><p class="small muted">Download this page and put it on GitHub Pages: people then open the dashboard at an address like <b>yourname.github.io/tresp-dashboard</b>, without the Google "created by a Google Apps Script user" bar. The figures still come live from here; nothing else changes. Download it again after each new version of Hub.html.</p>' +
+    '<button class="btn" onclick="ghPage()">⬇️ Download index.html for GitHub</button></div>' +
+    '<div class="card"><h3>🔗 Link key (for live CMTC and VGF details)</h3><p class="small muted">Put these two values in the CMTC MIS and the VGF Tracker (<b>HUB_LINK.url</b> and <b>HUB_LINK.key</b> in Code.gs) and in the PG Database (<b>APP.hubUrl</b>, <b>APP.hubKey</b>), then deploy a new version of each. The key lets only this dashboard read the CMTC and VGF totals. Keep it private.</p>' +
+    '<div class="row2"><label class="small">Main dashboard link</label><input readonly onclick="this.select()" value="' + esc(SET.hubUrl || '(deploy the hub as a web app first)') + '"></div>' +
+    '<div class="row2"><label class="small">Link key</label><input readonly onclick="this.select()" value="' + esc(SET.key) + '"> <button class="btn sec sm" onclick="newKey()">Make a new key</button></div></div>' +
+    '<div class="card"><h3>Systems (tiles)</h3><p class="small muted">"App link" is the web-app address of an Apps Script app (ends in /exec) – people need their own login there. "Sheet link" is its Google Sheet – it opens only for people the sheet is shared with. "Connect" = read live details from the app (CMTC and VGF).</p><div class="tbl" style="max-height:none"><table><tr><th></th><th>Key</th><th>Icon</th><th>Name</th><th>Description</th><th>Colour</th><th>App link</th><th>Sheet link</th><th>Show</th><th>Connect</th><th></th></tr>' +
+    L.map((l, i) => '<tr><td style="white-space:nowrap">' + mv('links', i, -1) + mv('links', i, 1) + '</td><td>' + inp(L, i, 'key', 'e.g. pg', 60) + '</td><td>' + inp(L, i, 'icon', '📁', 40) + '</td><td>' + inp(L, i, 'name', '', 130) + '</td><td>' + inp(L, i, 'description', '', 220) + '</td>' +
+      '<td><input type="color" value="' + esc(l.color || '#1f9d63') + '" oninput="SET.links[' + i + '].color=this.value" style="width:44px;padding:1px"></td><td>' + inp(L, i, 'appUrl', 'https://script.google.com/macros/s/…/exec', 200) + '</td><td>' + inp(L, i, 'sheetUrl', 'https://docs.google.com/spreadsheets/d/…', 200) + '</td>' +
+      '<td>' + sel(L, i, 'active', ['Yes', 'No']) + '</td><td>' + sel(L, i, 'connect', ['Yes', 'No']) + '</td><td><button class="btn sec sm" onclick="SET.links.splice(' + i + ',1);drawSettings()">✕</button></td></tr>').join('') +
+    '</table></div><button class="btn sec sm" style="margin-top:8px" onclick="SET.links.push({key:\'\',icon:\'📁\',name:\'\',description:\'\',color:\'#1f9d63\',appUrl:\'\',sheetUrl:\'\',visibleTo:\'ALL\',active:\'Yes\',connect:\'No\'});drawSettings()">+ Add system</button></div>' +
+    '<div class="card"><h3>Figures and tables from any sheet</h3><p class="small muted">Use this for the Financial Database and the CSP tracker (or extra figures for any system). <b>Show as</b> number / rupees / percent / text = one figure: write the cell like <b>\'Summary\'!D36</b>, or a range like <b>\'Payments\'!F3:F2000</b> to show its sum. <b>Show as table</b> = a whole block of the sheet, first row = headings, e.g. <b>\'District Summary\'!A1:J12</b>. Do not point a table at names, phone numbers or account numbers – this dashboard is open to everyone. Click Test before saving.</p><div class="tbl" style="max-height:none"><table><tr><th></th><th>System</th><th>Label</th><th>Sheet link</th><th>Cell or range</th><th>Show as</th><th>Note</th><th>Test</th><th></th></tr>' +
+    F.map((f, i) => '<tr><td style="white-space:nowrap">' + mv('figures', i, -1) + mv('figures', i, 1) + '</td><td>' + sel(F, i, 'key', keys.length ? keys : ['']) + '</td><td>' + inp(F, i, 'label', 'e.g. Total paid to CSPs', 150) + '</td><td>' + inp(F, i, 'sheetUrl', 'https://docs.google.com/spreadsheets/d/…', 200) + '</td><td>' + inp(F, i, 'range', "'Summary'!D36", 140) + '</td>' +
+      '<td>' + sel(F, i, 'format', ['number', 'rupees', 'percent', 'text', 'table']) + '</td><td>' + inp(F, i, 'note', '', 120) + '</td><td><button class="btn sec sm" onclick="tf(' + i + ',this)">Test</button><div class="small" id="tf' + i + '"></div></td><td><button class="btn sec sm" onclick="SET.figures.splice(' + i + ',1);drawSettings()">✕</button></td></tr>').join('') +
+    '</table></div><button class="btn sec sm" style="margin-top:8px" onclick="SET.figures.push({key:(SET.links[3]||SET.links[0]||{}).key||\'\',label:\'\',sheetUrl:\'\',range:\'\',format:\'number\',visibleTo:\'ALL\',note:\'\'});drawSettings()">+ Add figure or table</button></div>' +
+    '<p class="small muted">Admin logins and PG totals come from the PG Database app sheet: ' + esc(SET.pgSheet) + '. To read figures from a sheet, the account that runs this dashboard must be able to open it.</p>';
+}
+function ghPage() {
+  call('hubGithubPage', TOKEN).then(h => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([h], { type: 'text/html' })); a.download = 'index.html';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('index.html downloaded');
+  }).catch(e => toast(e.message));
+}
+function newKey() {
+  if (!confirm('Make a new key? The old key stops working: you must put the new key in the CMTC, VGF and PG apps again.')) return;
+  call('hubNewKey', TOKEN).then(k => { SET.key = k; drawSettings(); toast('New key made'); });
+}
+function mv(kind, i, d) { const a = SET[kind], j = i + d; if (j < 0 || j >= a.length) return; const t = a[i]; a[i] = a[j]; a[j] = t; drawSettings(); }
+function tf(i, b) {
+  const f = SET.figures[i]; b.disabled = true; $('tf' + i).textContent = '…';
+  call('testFigure', TOKEN, f.sheetUrl, f.range, f.format).then(r => { b.disabled = false; $('tf' + i).innerHTML = r.ok ? '<span style="color:#15803d">✓ ' + esc(f.format === 'table' ? r.value : fval({ value: r.value, format: f.format })) + '</span>' : '<span style="color:#c0262d">' + esc(r.error) + '</span>'; })
+    .catch(e => { b.disabled = false; $('tf' + i).textContent = e.message; });
+}
+function saveSettings() {
+  call('saveHubSettings', TOKEN, SET.links, SET.figures).then(r => {
+    if (!r.ok) return drawSettings('<div class="note err"><b>Please fix:</b><br>' + r.errors.map(esc).join('<br>') + '</div>');
+    toast('Settings saved'); load(true);
+  }).catch(e => drawSettings('<div class="note err">' + esc(e.message) + '</div>'));
+}
+ 
+const XL = (function () {
+  const enc = new TextEncoder();
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zip(files) { 
+    const parts = [], cen = []; let off = 0;
+    files.forEach(f => {
+      const name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+      parts.push(new Uint8Array(h.buffer), name, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+      cen.push(new Uint8Array(c.buffer), name);
+      off += 30 + name.length + data.length;
+    });
+    const cl = cen.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  const x = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const col = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  
+  function sheetXml(rows, opt) {
+    const widths = [];
+    const body = rows.map((r, ri) => '<row r="' + (ri + 1) + '">' + r.map((c, ci) => {
+      if (c === null || c === undefined || c === '') return '';
+      const ref = col(ci) + (ri + 1); let v = c, st = 0;
+      if (typeof c === 'object') { v = c.v; st = c.pct ? 2 : c.title ? 3 : c.bold ? 1 : 0; }
+      if (ri === (opt.headerRow || 0) && opt.header !== false && typeof c !== 'object') st = 1;
+      widths[ci] = Math.max(widths[ci] || 6, Math.min(60, String(c && c.pct ? '100%' : v).length + 2));
+      return typeof v === 'number' && isFinite(v) ? '<c r="' + ref + '"' + (st ? ' s="' + st + '"' : '') + '><v>' + v + '</v></c>'
+        : '<c r="' + ref + '" t="inlineStr"' + (st ? ' s="' + st + '"' : '') + '><is><t xml:space="preserve">' + x(v) + '</t></is></c>';
+    }).join('') + '</row>').join('');
+    const cols = widths.length ? '<cols>' + widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (w || 8) + '" customWidth="1"/>').join('') + '</cols>' : '';
+    const fr = opt.header !== false ? (opt.headerRow || 0) + 1 : 0;
+    const pane = fr ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="' + fr + '" topLeftCell="A' + (fr + 1) + '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' : '';
+    return '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + pane + cols + '<sheetData>' + body + '</sheetData></worksheet>';
+  }
+  function cleanName(n, used) {
+    let s = String(n || 'Sheet').replace(/[\[\]\*\?\/\\:]/g, ' ').replace(/[^\x20-\x7Eऀ-ॿ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 31) || 'Sheet';
+    let k = s, i = 2; while (used[k.toLowerCase()]) { k = s.slice(0, 28) + ' ' + i++; } used[k.toLowerCase()] = 1; return k;
+  }
+  function build(sheets) {
+    const used = {}; sheets = sheets.filter(s => s.rows && s.rows.length).map(s => Object.assign({}, s, { name: cleanName(s.name, used) }));
+    if (!sheets.length) sheets = [{ name: 'Sheet1', rows: [['No data']] }];
+    const f = [
+      { name: '[Content_Types].xml', data: '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((s, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>' },
+      { name: '_rels/.rels', data: '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', data: '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => '<sheet name="' + x(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>' },
+      { name: 'xl/_rels/workbook.xml.rels', data: '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: 'xl/styles.xml', data: '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="13"/><color rgb="FF17724A"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9F2E3"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' }
+    ].concat(sheets.map((s, i) => ({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: sheetXml(s.rows, s) })));
+    return zip(f);
+  }
+  function save(sheets, fileName) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(build(sheets));
+    a.download = String(fileName).replace(/[^\p{L}\p{N}\-_.() ]+/gu, ' ').trim().replace(/\s+/g, '_').slice(0, 120) + '.xlsx';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  return { build: build, save: save };
+})();
+
+load();
+</script>
+</body>
+</html>
