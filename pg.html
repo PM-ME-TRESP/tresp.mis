@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRESP PG Database</title>
+<style>
+/* ---- Light green theme: change these variables to adjust colours ---- */
+:root{
+  --risa:#17724a; --risa-2:#1f9d63; --ochre:#f4a018; --leaf:#12a37f; --sky:#1e88e5;
+  --rose:#e8436b; --teal:#0fa3a3; --indigo:#5b4bdb; --saffron:#f59e0b; --green:#16a34a; --purple:#9c27b0; --coral:#f2643c; --blue:#2563eb;
+  --bg:#f4fbf6; --card:#ffffff; --ink:#1e2b24; --muted:#5f6f66; --line:#dcefe3; --soft:#e9f8ef;
+  --ok:#15803d; --warn:#b45309; --bad:#c0262d;
+  --grad:linear-gradient(120deg,#1b8f5a 0%,#27a96d 50%,#3fc08a 100%);
+  --hgrad:linear-gradient(120deg,#c9efd7 0%,#e2f7ea 55%,#d2f1ee 100%);
+  --r:14px; --shadow:0 2px 6px rgba(23,114,74,.06),0 8px 24px rgba(23,114,74,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 500px at 100% -10%,#dcf5e6 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#e3f5f4 0,transparent 60%),var(--bg);background-attachment:fixed}
+button,input,select,textarea{font:inherit}
+.band{display:none}
+header{background:var(--hgrad);color:#124a31;display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #bfe6cd;box-shadow:0 3px 12px rgba(23,114,74,.12)}
+header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.3px}
+header .sub{color:#3f7a5c;font-size:12px}
+header .sp{flex:1}
+header .who{font-size:12.5px;text-align:right}
+header button{background:#fff;border:1px solid #a9dcbd;color:#17724a;border-radius:9px;padding:6px 11px;cursor:pointer;font-weight:600}
+header button:hover{background:#effaf3}
+#menuBtn{display:none}
+.wrap{display:flex;min-height:calc(100vh - 68px)}
+nav{width:220px;background:rgba(255,255,255,.85);backdrop-filter:blur(6px);border-right:1px solid var(--line);padding:12px 10px;flex-shrink:0}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:3px;color:var(--ink);text-decoration:none;cursor:pointer;border-radius:11px;font-weight:500}
+nav a .ic{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:var(--c,#eee);color:#fff;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+nav a:hover{background:#ecf8f0}
+nav a.on{background:var(--grad);color:#fff;box-shadow:0 4px 12px rgba(31,157,99,.3)}
+nav a.on .ic{background:rgba(255,255,255,.25);box-shadow:none}
+nav .badge{margin-left:auto;background:var(--saffron);color:#fff;border-radius:10px;font-size:11px;padding:0 7px;font-weight:700}
+main{flex:1;padding:20px 24px;min-width:0}
+h2{margin:0 0 14px;font-size:21px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;display:inline-block}
+h3{margin:16px 0 8px;font-size:15px;color:#1e293b}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card.top{border-top:4px solid var(--bc,var(--risa))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filters{background:linear-gradient(90deg,#fff 0,#f1fbf4 100%)}
+.filters select,.filters input{min-width:150px}
+select,input,textarea{border:1px solid #c9e3d3;border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(31,157,99,.2);border-color:var(--risa-2)}
+textarea{width:100%;min-height:60px}
+.btn{background:var(--grad);color:#fff;border:0;border-radius:10px;padding:8px 15px;cursor:pointer;font-weight:600;box-shadow:0 3px 10px rgba(31,157,99,.25);transition:transform .08s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn.sec{background:#fff;color:var(--risa);border:1.5px solid #9fd8b6;box-shadow:none}
+.btn.sec:hover{background:#effaf3}
+.btn.ok{background:linear-gradient(120deg,#0f9d58,#16a34a)} .btn.bad{background:linear-gradient(120deg,#c0262d,#e8436b)} .btn.sm{padding:4px 10px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.muted{color:var(--muted)} .small{font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px;margin-bottom:16px}
+.tile{--c:var(--rose);background:#fff;border-radius:var(--r);padding:14px 16px 13px;position:relative;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+.tile:before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+.tile:after{content:"";position:absolute;right:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;background:var(--c);opacity:.08}
+.tile .ic{position:absolute;right:12px;top:14px;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--c);color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.tile .v{font-size:24px;font-weight:800;margin-top:4px;color:var(--c)}
+.tile .l{font-size:12.5px;color:var(--muted);font-weight:600;padding-right:42px}
+.tile .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pipe{display:grid;grid-template-columns:120px 1fr 90px;gap:8px 10px;align-items:center;font-size:13px}
+.bar{height:16px;background:#e7f2eb;border-radius:8px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--bc,var(--risa));border-radius:8px}
+.bar b{position:absolute;top:-2px;bottom:-2px;width:3px;border-radius:2px;background:var(--ink)}
+.chip{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--bc);margin-right:6px;vertical-align:middle}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:linear-gradient(180deg,#e8f8ee,#d9f2e3);color:#14543a;font-weight:700;position:sticky;top:0;white-space:nowrap}
+th.sort{cursor:pointer}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:nth-child(even) td{background:#f9fdfa}
+tr.click{cursor:pointer} tr.click:hover td{background:#e6f7ec}
+tr.tot td{font-weight:800;background:#dff5e7!important;color:#14543a}
+.tbl{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow)}
+.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:11.5px;font-weight:700;background:#eee;color:#444}
+.pill.ok{background:#dcf5e6;color:var(--ok)} .pill.warn{background:#fff0d4;color:var(--warn)} .pill.bad{background:#fde1e3;color:var(--bad)} .pill.info{background:#e0ecff;color:var(--blue)}
+.cmp{display:inline-block;width:64px;height:8px;background:#e6f0ea;border-radius:5px;vertical-align:middle;margin-right:6px;overflow:hidden}
+.cmp i{display:block;height:100%;background:linear-gradient(90deg,#f2643c,#f59e0b 45%,#16a34a)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.tabs a{--c:var(--rose);padding:6px 12px;cursor:pointer;border-radius:20px;color:var(--c);font-size:12.5px;font-weight:600;border:1.5px solid var(--c);background:#fff}
+.tabs a.on{background:var(--c);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.tabs a .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--saffron);margin-left:5px;vertical-align:middle;box-shadow:0 0 0 2px #fff}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px 16px}
+.fld label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px;font-weight:600}
+.fld label .req{color:var(--rose)}
+.fld input,.fld select{width:100%}
+.fld.wide{grid-column:1/-1}
+.fld .lock{font-size:11px;color:var(--warn)}
+.fld input[readonly],.fld select:disabled,.fld textarea[readonly]{background:#f3f8f5;color:#55665c;border-style:dashed}
+.fld .oth{margin-top:5px}
+.note{background:#fff7e6;border:1px solid #f7d28e;border-left:5px solid var(--saffron);border-radius:10px;padding:10px 13px;font-size:13px;margin-bottom:12px}
+.note.err{background:#fff0f1;border-color:#f5b5bb;border-left-color:var(--bad)}
+.note.ok{background:#eafaf1;border-color:#a7e3c0;border-left-color:var(--green)}
+.note ul{margin:4px 0 0 18px;padding:0}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;padding:11px 18px;border-radius:12px;display:none;z-index:99;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.2);font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(15,40,28,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:12px;backdrop-filter:blur(2px)}
+.modal .box{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:20px 22px;max-height:90vh;overflow:auto;border-top:6px solid var(--risa-2)}
+#loginView{min-height:100vh;padding-top:7vh;background:radial-gradient(700px 400px at 15% 10%,rgba(255,236,170,.55),transparent 60%),radial-gradient(700px 400px at 90% 90%,rgba(140,220,230,.5),transparent 60%),linear-gradient(135deg,#bfead0,#dcf5e5 50%,#c6ece8)}
+.login{max-width:390px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(23,114,74,.22)}
+.login .in{padding:22px 24px}
+.login input{width:100%;margin-bottom:10px}
+.loading{position:fixed;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#1f9d63,#8fe0b4,#1f9d63);background-size:200% 4px;animation:mv 1s linear infinite;display:none;z-index:100}
+@keyframes mv{to{background-position:-200% 0}}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px}
+.hide{display:none!important}
+/* ---- charts (validated reference palette; colour follows the entity) ---- */
+:root{--s-ec:#257de0;--s-wc:#f47230;--c-agri:#257de0;--c-fish:#f47230;--c-pig:#00b894;--c-goat:#f2a600;
+  --q1:#84b9f3;--q2:#338ced;--q3:#1b64be;--q4:#0e3d7e;--grid:#e7e7e7;--axis:#c2c2c2;--ink2:#666}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
+.dtabs a{padding:7px 14px;border-radius:20px;background:#fff;border:1.5px solid #bfe6cd;color:#17724a;cursor:pointer;font-weight:600;font-size:13px}
+.dtabs a.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(31,157,99,.25)}
+svg.ch{width:100%;height:auto;display:block;overflow:visible}
+svg.ch text{font:11px "Segoe UI",Roboto,Arial,sans-serif;fill:var(--ink2)}
+svg.ch .hit{fill:transparent}
+svg.ch .hit:hover+.mk,svg.ch .mk:hover{opacity:.8}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:4px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+#tip{position:fixed;pointer-events:none;background:#1e2b24;color:#fff;font-size:12px;padding:7px 10px;border-radius:8px;z-index:200;display:none;max-width:260px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.heat td.hc{text-align:center;font-variant-numeric:tabular-nums;font-weight:600;min-width:62px}
+.heat th{white-space:normal;min-width:62px;font-size:11.5px}
+.kpi-s{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:14px}
+.kpi-s .k{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.kpi-s .k b{display:block;font-size:22px;color:#14543a}
+.kpi-s .k span{font-size:12px;color:var(--muted)}
+.acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:14px}
+.acard{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:11px 13px;cursor:pointer;box-shadow:var(--shadow)}
+.acard.on{outline:3px solid rgba(31,157,99,.35)}
+.acard b{font-size:21px;color:var(--c)} .acard div{font-size:12.5px;color:var(--ink);font-weight:600}
+.acard small{color:var(--muted)}
+table.xonly{display:none}
+.xbtn{margin-left:10px;font-size:11.5px!important;padding:2px 9px!important;vertical-align:middle;font-weight:600}
+.xbtn-page{font-size:12.5px!important}
+#sheetList a:hover{background:#ecf8f0}
+@media(max-width:820px){
+  nav{position:fixed;left:-240px;top:0;bottom:0;z-index:40;transition:left .2s;box-shadow:2px 0 16px rgba(0,0,0,.2);background:#fff}
+  nav.open{left:0} #menuBtn{display:inline-block} main{padding:12px}
+  .grid2{grid-template-columns:1fr} header .who .nm{display:none}
+}
+</style>
+</head>
+<body>
+<div class="loading" id="loading"></div>
+<div id="toast"></div>
+<div id="tip"></div>
+
+<!-- ================= LOGIN ================= -->
+<div id="bootMsg" style="text-align:center;padding:80px 20px;color:#3c6b52;font-size:15px">Opening the TRESP PG Database…</div>
+<div id="loginView" class="hide">
+  <div class="login">
+        <div style="background:var(--hgrad);color:#124a31;padding:18px 24px;border-bottom:1px solid #bfe6cd">
+      <div style="font-size:18px;font-weight:600">TRESP PG Database</div>
+      <div class="small" style="opacity:.85">Producer Group MIS · Tripura</div>
+    </div>
+    <div class="in" id="loginBox">
+      <input id="lu" placeholder="User ID (e.g. blk.damcherra)" autocomplete="username">
+      <input id="lp" type="password" placeholder="Password" autocomplete="current-password">
+      <div id="lerr" class="note err hide"></div>
+      <button class="btn" style="width:100%" onclick="doLogin()">Log in</button>
+      <p class="small" style="text-align:center"><a href="#" onclick="showForgot();return false">Forgot password?</a></p>
+      <p class="small hide" id="openViewLink" style="text-align:center;border-top:1px solid #e3efe7;padding-top:10px">Only want to see the data? <a href="#" onclick="openGuest();return false">Open the view-only dashboard</a> (no login needed)</p>
+    </div>
+    <div class="in hide" id="forgotBox">
+      <p class="small">Enter your User ID. The Admin will reset your password and give you a temporary one.</p>
+      <input id="fu" placeholder="User ID">
+      <input id="fn" placeholder="Your name / phone (optional)">
+      <div id="fmsg" class="note hide"></div>
+      <button class="btn" style="width:100%" onclick="doForgot()">Send request</button>
+      <p class="small" style="text-align:center"><a href="#" onclick="hideForgot();return false">Back to login</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="appView" class="hide">
+    <header>
+    <button id="menuBtn" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+    <div><h1>TRESP PG Database</h1><div class="sub" id="scopeLbl"></div></div>
+    <div class="sp"></div>
+    <div class="who"><span class="nm" id="whoName"></span><br><span class="small" id="whoRole" style="opacity:.8"></span></div>
+    <a id="hubBtn" class="hide" href="#" target="_top" style="background:#fff;border:1px solid #a9dcbd;color:#17724a;border-radius:9px;padding:6px 11px;font-weight:600;text-decoration:none;font-size:13px">⌂ Main dashboard</a>
+    <div id="sheetMenu" class="hide" style="position:relative">
+      <button onclick="event.stopPropagation();document.getElementById('sheetList').classList.toggle('hide')" title="Open the Google Sheets">📄 Spreadsheets ▾</button>
+      <div id="sheetList" class="hide" style="position:absolute;right:0;top:110%;background:#fff;border:1px solid #bfe6cd;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.15);padding:6px;z-index:60;min-width:270px">
+        <a id="srcSheet" target="_blank" rel="noopener" style="display:block;padding:9px 12px;border-radius:8px;color:#124a31;text-decoration:none"><b>TRESP PG Database</b><br><span style="font-size:12px;color:#5f6f66">the original sheet the blocks fill in</span></a>
+        <a id="appSheet" target="_blank" rel="noopener" style="display:block;padding:9px 12px;border-radius:8px;color:#124a31;text-decoration:none"><b>App data sheet</b><br><span style="font-size:12px;color:#5f6f66">PG_Data, App_Mastersheet, Sync_Report, logs</span></a>
+      </div>
+    </div>
+    <button id="staffBtn" class="hide" onclick="staffLogin()" title="Block / DPMU / Admin staff: log in to your account">🔐 Staff login</button>
+    <button id="pwdBtn" onclick="openPwd(false)" title="Change password">🔑</button>
+    <button id="outBtn" onclick="doLogout()">Log out</button>
+  </header>
+  <div id="masterNote" class="hide" style="background:#fff7e6;border-bottom:1px solid #f7d28e;color:#7a4a00;padding:8px 18px;font-size:13px">📄 <b>View-only for now:</b> PG data is kept in the <b>TRESP PG Database sheet</b> by the block officials. This app shows that sheet as it is and is updated from it at every sync, so please make changes in the sheet.</div>
+  <div class="wrap">
+    <nav id="nav"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script>
+/* ===== TRESP PG Database – GitHub Pages copy (open view, read only) =====
+   Paste the PG Database app's Google web-app link (ends in /exec) between the quotes below.
+   The data still comes from Google; this page shows it with bank, CSP and phone details hidden. No keys or passwords go here. */
+window.PG_API = 'PASTE_PG_APP_EXEC_LINK_HERE';
+</script>
+<script>
+/* ===== Running outside Google (GitHub copy, pg.html): talk to the app over its read-only data link ===== */
+(function () {
+  if (window.google && google.script) return;   // inside Apps Script: nothing to do
+  const api = String(window.PG_API || '');
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(api)) { document.addEventListener('DOMContentLoaded', () => { document.body.innerHTML = '<p style="font:16px sans-serif;padding:40px">Setup needed: open pg.html on GitHub and paste the PG Database app\'s /exec link into the PG_API line at the top.</p>'; }); return; }
+  window.GH_MODE = true;
+  const runner = (ok, bad) => new Proxy({}, { get: (t, name) => {
+    if (name === 'withSuccessHandler') return f => runner(f, bad);
+    if (name === 'withFailureHandler') return f => runner(ok, f);
+    return (...args) => fetch(api + '?api=call&fn=' + encodeURIComponent(name) + '&args=' + encodeURIComponent(JSON.stringify(args)))
+      .then(r => r.json()).then(j => { if (j.ok) { if (ok) ok(j.v); } else if (bad) bad(new Error(j.error)); })
+      .catch(e => { if (bad) bad(new Error('Could not reach the PG Database app (' + (e.message || e) + '). Check the internet connection and the PG_API link.')); });
+  } });
+  window.google = { script: { run: runner(null, null), url: { getLocation: cb => { const p = {}; new URLSearchParams(location.search).forEach((v, k) => p[k] = v); cb({ parameter: p, hash: location.hash.slice(1) }); } } } };
+})();
+</script>
+<script>
+/* ======================= core ======================= */
+let TOKEN = null, B = null, PGS = null, VIEW = 'dash', DASH = null, CLFS = null;
+const S = {}; // session storage (falls back to memory)
+try { TOKEN = sessionStorage.getItem('pgTok'); } catch (e) {}
+const $ = id => document.getElementById(id);
+const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (+n || 0).toLocaleString('en-IN');
+const rs = n => { n = +n || 0; if (n >= 1e7) return '₹' + (n / 1e7).toFixed(2) + ' Cr'; if (n >= 1e5) return '₹' + (n / 1e5).toFixed(2) + ' L'; return '₹' + fmt(n); };
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const dmy = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '-' + m[2] + '-' + m[1] : (iso || ''); };
+let busy = 0;
+function call(fn, ...args) {
+  busy++; $('loading').style.display = 'block';
+  return new Promise((res, rej) => {
+    google.script.run.withSuccessHandler(v => { if (!--busy) $('loading').style.display = 'none'; res(v); })
+      .withFailureHandler(e => {
+        if (!--busy) $('loading').style.display = 'none';
+        const m = (e && e.message) || String(e);
+        if (m.indexOf('SESSION:') >= 0) { if (B && B.user && B.user.role === 'GUEST') { logoutLocal(); return openGuest(); } toast(m.replace(/^.*SESSION:\s*/, '')); return logoutLocal(); }
+        rej(new Error(m));
+      })[fn](...args);
+  });
+}
+function toast(m, ms) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms || 3500); }
+function modal(html) { $('modalBox').style.maxWidth = ''; $('modalBox').innerHTML = html; $('modal').style.display = 'flex'; }
+function closeModal() { $('modal').style.display = 'none'; }
+function errBox(list, cls) { return '<div class="note ' + (cls || 'err') + '"><b>' + (cls === 'warn' || cls === '' ? 'Please note' : 'Please fix') + ':</b><ul>' + list.map(e => '<li>' + esc(e) + '</li>').join('') + '</ul></div>'; }
+
+/* ======================= login ======================= */
+$('lp').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+function showForgot() { $('loginBox').classList.add('hide'); $('forgotBox').classList.remove('hide'); $('fu').value = $('lu').value; }
+function hideForgot() { $('forgotBox').classList.add('hide'); $('loginBox').classList.remove('hide'); }
+function doForgot() { call('forgotPassword', $('fu').value, $('fn').value).then(m => { $('fmsg').textContent = m; $('fmsg').className = 'note ok'; }); }
+function doLogin() {
+  $('lerr').classList.add('hide');
+  call('login', $('lu').value, $('lp').value).then(r => {
+    TOKEN = r.token; try { sessionStorage.setItem('pgTok', TOKEN); } catch (e) {}
+    $('lp').value = ''; start();
+  }).catch(e => { $('lerr').textContent = e.message; $('lerr').classList.remove('hide'); });
+}
+function doLogout() { call('logout', TOKEN); logoutLocal(); }
+function logoutLocal() { TOKEN = null; B = null; PGS = null; DASH = null; CLFS = null; try { sessionStorage.removeItem('pgTok'); } catch (e) {} $('appView').classList.add('hide'); $('bootMsg').classList.add('hide'); $('loginView').classList.remove('hide'); closeModal(); }
+/* open view: the app's plain link opens read-only without a login; staff use 🔐 Staff login */
+window.OPEN_VIEW_OK = false;
+function openGuest(onFail) {
+  google.script.run.withSuccessHandler(r => { window.OPEN_VIEW_OK = true; TOKEN = r.token; start(); })
+    .withFailureHandler(e => { $('openViewLink').classList.add('hide'); if (onFail) onFail(e); }).guestLogin();
+}
+function showLoginPage() { $('bootMsg').classList.add('hide'); $('loginView').classList.remove('hide'); }
+function staffLogin() { if (window.GH_MODE) { window.open(String(window.PG_API) + '?login=1', '_blank'); return; } logoutLocal(); hideForgot(); if (window.OPEN_VIEW_OK) $('openViewLink').classList.remove('hide'); setTimeout(() => $('lu').focus(), 50); }
+function openPwd(forced) {
+  modal('<h3 style="margin-top:0">' + (forced ? 'Set your own password' : 'Change password') + '</h3>' +
+    (forced ? '<p class="small muted">This is your first login (or your password was reset). Please choose a new password.</p>' : '') +
+    '<div class="fld"><label>Current password</label><input type="password" id="p0" style="width:100%"></div><br>' +
+    '<div class="fld"><label>New password (8+ characters, letters and numbers)</label><input type="password" id="p1" style="width:100%"></div><br>' +
+    '<div class="fld"><label>Repeat new password</label><input type="password" id="p2" style="width:100%"></div>' +
+    '<div id="perr" class="note err hide" style="margin-top:10px"></div><div class="row" style="margin-top:12px;justify-content:flex-end">' +
+    (forced ? '' : '<button class="btn sec" onclick="closeModal()">Cancel</button>') + '<button class="btn" onclick="savePwd(' + forced + ')">Save</button></div>');
+}
+function savePwd(forced) {
+  if ($('p1').value !== $('p2').value) { $('perr').textContent = 'The two new passwords do not match.'; $('perr').classList.remove('hide'); return; }
+  call('changePassword', TOKEN, $('p0').value, $('p1').value).then(() => { closeModal(); toast('Password changed.'); B.user.mustChange = false; })
+    .catch(e => { $('perr').textContent = e.message; $('perr').classList.remove('hide'); });
+}
+
+/* ======================= start / nav ======================= */
+const ROLE = { ADMIN: 'Admin', STATE: 'State', DPMU: 'DPMU', DISTRICT: 'District', BLOCK: 'Block', GUEST: 'Open view' };
+function start() {
+  call('bootstrap', TOKEN).then(b => {
+    B = b; $('bootMsg').classList.add('hide'); $('loginView').classList.add('hide'); $('appView').classList.remove('hide');
+    const u = b.user;
+    $('whoName').textContent = u.name; $('whoRole').textContent = ROLE[u.role] + ' · ' + u.userId;
+    $('scopeLbl').textContent = u.role === 'BLOCK' ? u.block + ' Block · ' + u.district : u.role === 'DISTRICT' ? u.district + ' District' : u.role === 'DPMU' ? u.dpmu : 'All Tripura';
+    const hubLink = window.HUB_BACK || b.hubUrl;
+    if (hubLink) { $('hubBtn').href = hubLink; $('hubBtn').classList.remove('hide'); }
+    if (b.sheets) { $('srcSheet').href = b.sheets.source; $('appSheet').href = b.sheets.app; $('sheetMenu').classList.remove('hide'); } else $('sheetMenu').classList.add('hide');
+    $('masterNote').classList.toggle('hide', !b.sheetMaster || u.role === 'GUEST');
+    $('pwdBtn').classList.toggle('hide', u.role === 'GUEST'); $('outBtn').classList.toggle('hide', u.role === 'GUEST'); $('staffBtn').classList.toggle('hide', u.role !== 'GUEST');
+    buildNav(); go(u.role === 'BLOCK' ? 'register' : 'dash');
+    if (u.mustChange) openPwd(true);
+  });
+}
+function isEntry() { return !B.sheetMaster && (B.user.role === 'BLOCK' || B.user.role === 'ADMIN'); }
+function isApprover() { return B.user.role === 'STATE' || B.user.role === 'ADMIN'; }
+function buildNav() {
+  const items = [['dash', '📊', 'Dashboard', '#1f9d63'], ['register', '📋', 'PG Register', '#0fa3a3']];
+  if (isEntry()) items.push(['new', '➕', 'Add new PG', '#16a34a']);
+  if (B.user.role === 'GUEST') {   // open view from the Main Dashboard: everything to look at, nothing to change
+    items.push(['clf', '🏛️', 'CLF Details', '#5b4bdb'], ['defunct', '🗄️', 'Defunct PGs', '#64748b'], ['reports', '⬇️', 'Excel report', '#2563eb']);
+    $('nav').innerHTML = items.map(i => '<a data-v="' + i[0] + '" style="--c:' + i[3] + '" onclick="go(\'' + i[0] + '\')"><span class="ic">' + i[1] + '</span>' + i[2] + '</a>').join('');
+    return;
+  }
+  items.push(['clf', '🏛️', 'CLF Details', '#5b4bdb'], ['requests', '🔓', 'Edit requests' + (B.reqPending ? '<span class="badge">' + B.reqPending + '</span>' : ''), '#f59e0b'],
+    ['issues', '⚠️', 'Data to check', '#f2643c'], ['defunct', '🗄️', 'Defunct PGs', '#64748b'], ['reports', '⬇️', 'Excel report', '#2563eb']);
+  if (B.user.role === 'ADMIN') items.push(['sync', '🔄', 'Sync with old sheet' + (B.sync && B.sync.on ? '<span class="badge" style="background:#1f9d63">ON</span>' : ''), '#0891b2']);
+  if (B.user.role === 'ADMIN') items.push(['users', '👥', 'Logins' + (B.resets ? '<span class="badge">' + B.resets + '</span>' : ''), '#9c27b0'], ['targets', '🎯', 'Targets', '#0891b2']);
+  $('nav').innerHTML = items.map(i => '<a data-v="' + i[0] + '" style="--c:' + i[3] + '" onclick="go(\'' + i[0] + '\')"><span class="ic">' + i[1] + '</span>' + i[2] + '</a>').join('');
+}
+function go(v, arg) {
+  VIEW = v; document.querySelector('nav').classList.remove('open');
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  window.scrollTo(0, 0);
+  ({ dash: viewDash, register: viewRegister, new: () => openPG(null), clf: viewCLF, requests: viewRequests, issues: viewIssues, defunct: viewDefunct, reports: viewReports, users: viewUsers, targets: viewTargets, sync: viewSync })[v](arg);
+}
+
+/* ======================= geo filter helper ======================= */
+function geoFilters(id, f, withCommodity, onchange) {
+  const g = B.geo, u = B.user;
+  const opts = (vals, cur, all) => '<option value="">' + all + '</option>' + vals.map(v => '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+  const uniq = a => a.filter((v, i) => a.indexOf(v) === i);
+  const dp = uniq(g.map(x => x[0])), di = uniq(g.filter(x => !f.dpmu || x[0] === f.dpmu).map(x => x[1])), bl = g.filter(x => (!f.dpmu || x[0] === f.dpmu) && (!f.district || x[1] === f.district)).map(x => x[2]);
+  let h = '';
+  if (dp.length > 1) h += '<select data-k="dpmu">' + opts(dp, f.dpmu, 'All DPMUs') + '</select>';
+  if (di.length > 1 || (dp.length > 1)) h += '<select data-k="district">' + opts(di, f.district, 'All districts') + '</select>';
+  if (bl.length > 1) h += '<select data-k="block">' + opts(bl, f.block, 'All blocks') + '</select>';
+  if (withCommodity) h += '<select data-k="commodity">' + opts(B.lists.commodity, f.commodity, 'All commodities') + '</select>';
+  setTimeout(() => document.querySelectorAll('#' + id + ' select[data-k]').forEach(s => s.onchange = () => {
+    f[s.dataset.k] = s.value;
+    if (s.dataset.k === 'dpmu') { f.district = ''; f.block = ''; }
+    if (s.dataset.k === 'district') f.block = '';
+    onchange();
+  }));
+  return h;
+}
+
+/* ======================= DASHBOARD ======================= */
+const DF = { dpmu: '', district: '', block: '', commodity: '', group: '' };
+function viewDash() {
+  $('main').innerHTML = '<h2>Dashboard</h2><div class="muted">Loading…</div>';
+  call('dashboard', TOKEN).then(d => { DASH = d; drawDash(); });
+}
+function sumCells(pred) {
+  const s = {};
+  Object.keys(DASH.cells).forEach(k => {
+    const p = k.split('|'); if (!pred(p[0], p[1])) return; const c = DASH.cells[k];
+    Object.keys(c).forEach(m => {
+      const v = c[m];
+      if (typeof v === 'number') s[m] = (s[m] || 0) + v;
+      else if (Array.isArray(v)) { s[m] = s[m] || v.map(() => 0); v.forEach((x, i) => s[m][i] += x); }
+      else { s[m] = s[m] || {}; Object.keys(v).forEach(q => s[m][q] = (s[m][q] || 0) + v[q]); }
+    });
+  });
+  return s;
+}
+function blkOk(b) { const g = B.geo.find(x => x[2] === b); return g && (!DF.dpmu || g[0] === DF.dpmu) && (!DF.district || g[1] === DF.district) && (!DF.block || g[2] === DF.block); }
+let DTAB = 'overview';
+const DTABS = [['overview', '🏠 Overview'], ['trends', '📈 Trends'], ['speed', '⏱️ Fund flow speed'], ['score', '🧭 Block scorecard'], ['mix', '🧩 Commodity mix'], ['grad', '📝 Gradation'], ['attn', '🚩 Needs attention']];
+function drawDash() {
+  const head = '<div class="row" style="justify-content:space-between"><h2>Dashboard</h2><span class="small muted" style="text-align:right">Live data · ' + esc(DASH.asOf) + (B.sync && B.sync.on && B.sync.at ? '<br>Old PG sheet last synced ' + esc(B.sync.at) : '') + '</span></div>' +
+    '<div class="card filters row" id="dfil">' + geoFilters('dfil', DF, true, drawDash) + '<button class="btn sec sm" onclick="viewDash()">↻ Refresh</button></div>' +
+    '<div class="dtabs">' + DTABS.map(t => '<a class="' + (DTAB === t[0] ? 'on' : '') + '" onclick="DTAB=\'' + t[0] + '\';drawDash()">' + t[1] + '</a>').join('') + '</div>';
+  $('tip').style.display = 'none';
+  const body = { overview: dashOverview, trends: dashTrends, speed: dashSpeed, score: dashScore, mix: dashMix, grad: dashGrad, attn: dashAttn }[DTAB]();
+  $('main').innerHTML = head + body + rankSection(DTAB);
+}
+function dashOverview() {
+  const s = sumCells((b, c) => blkOk(b) && (!DF.commodity || c === DF.commodity));
+  const n = k => s[k] || 0, P = n('pgs');
+  const blocks = B.geo.filter(g => blkOk(g[2])).map(g => g[2]);
+  const tgt = blocks.reduce((a, b) => { const t = DASH.targets[b] || [0, 0, 0]; return [a[0] + t[0], a[1] + t[1], a[2] + t[2]]; }, [0, 0, 0]);
+  const mbk = blocks.reduce((a, b) => a + (DASH.mbk[b] || 0), 0);
+  const tile = (l, v, sub, col, ic) => '<div class="tile" style="--c:' + col + '"><div class="ic">' + ic + '</div><div class="l">' + l + '</div><div class="v">' + v + '</div>' + (sub ? '<div class="s">' + sub + '</div>' : '') + '</div>';
+  const line = (l, a, base, extra) => '<div>' + l + '</div><div class="bar" title="' + fmt(a) + ' of ' + fmt(base) + '"><i style="width:' + Math.min(100, pct(a, base)) + '%"></i></div><div class="n small">' + fmt(a) + ' · ' + pct(a, base) + '%' + (extra || '') + '</div>';
+  // commodity vs target
+  const byC = c => sumCells((b, cc) => blkOk(b) && cc === c).pgs || 0;
+  const comm = [['Agri/Horti', byC('Agri/Horti'), tgt[0]], ['Fishery', byC('Fishery'), tgt[1]], ['Livestock (Piggery + Goatery)', byC('Piggery') + byC('Goatery'), tgt[2]]];
+  const cmax = Math.max(1, ...comm.map(c => Math.max(c[1], c[2])));
+  const grades = [['A (70+)', n('gA')], ['B (60–69)', n('gB')], ['C (55–59)', n('gC')], ['Fail (<55)', n('gF')]];
+  const gmax = Math.max(1, ...grades.map(g => g[1]));
+
+  let h = '<div class="tiles">' +
+    tile('Producer Groups', fmt(P), fmt(n('active')) + ' active · ' + fmt(n('inactive')) + ' inactive' + (function () { const d = B.geo.filter(g => blkOk(g[2])).reduce((a, g) => a + ((DASH.defunct || {})[g[2]] || 0), 0); return d ? '<br><a href="#" onclick="go(\'defunct\');return false">' + fmt(d) + ' defunct, not counted →</a>' : ''; })(), 'var(--rose)', '👥') +
+    tile('PG members (HH)', fmt(n('members')), fmt(n('loan')) + ' took loans', 'var(--teal)', '🏠') +
+    tile('Total amount (EC + WC)', rs(n('amtS')), 'sanctioned at District → CLF', 'var(--indigo)', '💰') +
+    tile('Released to PGs', rs(n('amtR')), pct(n('amtR'), n('amtS')) + '% of total amount', 'var(--green)', '✅') +
+    tile('Pending CLF → PG', rs(Math.max(0, n('amtS') - n('amtR'))), 'total amount minus released', 'var(--coral)', '⏳') +
+    tile('VGF sanctioned', fmt(n('vgfS')) + ' PGs', rs(n('vgfAmt')) + ' · ' + fmt(n('vgfR')) + ' received', 'var(--purple)', '🤝') +
+    tile('PGs graded', fmt(n('graded')), pct(n('graded'), P) + '% of PGs', 'var(--saffron)', '⭐') +
+    tile('Data to check', fmt(n('notes')) + ' PGs', B.user.role === 'GUEST' ? 'entries the block officials need to recheck' : '<a href="#" onclick="go(\'issues\');return false">open list →</a>', 'var(--blue)', '🔍') +
+    '</div><div class="grid2"><div class="card top" style="--bc:var(--s-ec)"><h3 style="margin-top:0"><span class="chip"></span>Fund pipeline – Establishment Cost (EC)</h3><div class="pipe">' +
+    line('Sanctioned', n('ecS'), P) + line('Received at CLF', n('ecC'), P) + line('Released to PG', n('ecR'), P) +
+    '</div><p class="small muted">Released to PGs: ' + rs(n('amtEc')) + '</p><h3><span class="chip" style="--bc:var(--s-wc)"></span>Fund pipeline – Working Capital (WC)</h3><div class="pipe" style="--bc:var(--s-wc)">' +
+    line('Sanctioned', n('wcS'), P) + line('Received at CLF', n('wcC'), P) + line('Released to PG', n('wcR'), P) + line('2nd tranche', n('wcR2'), P) +
+    '</div><p class="small muted">Released to PGs: ' + rs(n('amtWc')) + ' · bars show share of all ' + fmt(P) + ' PGs</p></div>' +
+    '<div class="card top" style="--bc:var(--saffron)"><h3 style="margin-top:0"><span class="chip"></span>PGs formed vs target</h3><div class="pipe" style="grid-template-columns:150px 1fr 110px">' +
+    comm.map(c => '<div>' + c[0] + '</div><div class="bar" title="' + fmt(c[1]) + ' formed, target ' + fmt(c[2]) + '"><i style="width:' + pct(c[1], cmax) + '%"></i>' + (c[2] ? '<b style="left:' + pct(c[2], cmax) + '%"></b>' : '') + '</div><div class="n small">' + fmt(c[1]) + (c[2] ? ' / ' + fmt(c[2]) : '') + '</div>').join('') +
+    '</div><p class="small muted">Bar = PGs formed; black mark = target' + (DF.commodity ? ' (commodity filter not applied here)' : '') + '.</p>' +
+    '<h3><span class="chip" style="--bc:var(--purple)"></span>Gradation results</h3><div class="pipe" style="grid-template-columns:150px 1fr 110px;--bc:var(--purple)">' +
+    grades.map(g => '<div>' + g[0] + '</div><div class="bar"><i style="width:' + pct(g[1], gmax) + '%"></i></div><div class="n small">' + fmt(g[1]) + ' · ' + pct(g[1], n('graded')) + '%</div>').join('') +
+    '</div><h3><span class="chip" style="--bc:var(--rose)"></span>Systems at PG level</h3><div class="pipe" style="grid-template-columns:150px 1fr 110px;--bc:var(--rose)">' +
+    [['Bank account', 'bank'], ['Dual authentication', 'dual'], ['QR applied', 'qrA'], ['QR installed', 'qrI'], ['BDP prepared', 'bpP'], ['BDP approved', 'bpA'], ['Activity started', 'act'], ['BOR installed', 'bor'], ['CSP selected', 'csp']]
+      .map(x => '<div>' + x[0] + '</div><div class="bar"><i style="width:' + pct(n(x[1]), P) + '%"></i></div><div class="n small">' + fmt(n(x[1])) + ' · ' + pct(n(x[1]), P) + '%</div>').join('') +
+    '</div><p class="small muted">BOR kept by: MBK ' + fmt(n('borMBK')) + ' · CSPs ' + fmt(n('borCSP')) + ' · PG members ' + fmt(n('borMem')) + ' · unique MBKs (VC-wise) ' + fmt(mbk) + '</p></div></div>';
+
+  // unit table
+  const lvl = DF.group || (B.user.role === 'BLOCK' || DF.block ? 'block' : DF.district ? 'block' : DF.dpmu ? 'district' : (B.geo.map(g => g[0]).filter((v, i, a) => a.indexOf(v) === i).length > 1 ? 'dpmu' : 'district'));
+  const idx = { dpmu: 0, district: 1, block: 2 }[lvl];
+  const units = B.geo.filter(g => blkOk(g[2])).map(g => g[idx]).filter((v, i, a) => a.indexOf(v) === i);
+  const cols = [['PGs', 'pgs'], ['Active', 'active'], ['Members', 'members'], ['BDP appr.', 'bpA'], ['EC sanct.', 'ecS'], ['EC to PG', 'ecR'], ['WC sanct.', 'wcS'], ['WC to PG', 'wcR'], ['Total amt', 'amtS', 1], ['Released', 'amtR', 1], ['Pending', 'pend', 1], ['BOR', 'bor'], ['CSP', 'csp'], ['Graded', 'graded'], ['To check', 'notes']];
+  const rows = units.map(un => { const r = sumCells((b, c) => blkOk(b) && B.geo.find(g => g[2] === b)[idx] === un && (!DF.commodity || c === DF.commodity)); r.pend = Math.max(0, (r.amtS || 0) - (r.amtR || 0)); return [un, r]; });
+  const tot = {}; rows.forEach(r => cols.forEach(c => tot[c[1]] = (tot[c[1]] || 0) + (r[1][c[1]] || 0)));
+  h += '<div class="card top" style="--bc:var(--indigo)"><div class="row" style="justify-content:space-between"><h3 style="margin:0">' + { dpmu: 'DPMU', district: 'District', block: 'Block' }[lvl] + '-wise status</h3>' +
+    '<div class="row small">Group by <select onchange="DF.group=this.value;drawDash()">' + ['dpmu', 'district', 'block'].map(x => '<option value="' + x + '"' + (x === lvl ? ' selected' : '') + '>' + x.toUpperCase().replace('DISTRICT', 'District').replace('BLOCK', 'Block') + '</option>').join('') + '</select></div></div>' +
+    xTable('Status', [lvl.toUpperCase()].concat(cols.map(c => c[0] + (c[2] ? ' (Rs)' : ''))), rows.map(r => [r[0]].concat(cols.map(c => r[1][c[1]] || 0))).concat([['Total'].concat(cols.map(c => tot[c[1]] || 0))])) +
+    '<div class="tbl" style="margin-top:8px"><table class="xskip"><tr><th>' + lvl.toUpperCase() + '</th>' + cols.map(c => '<th class="n">' + c[0] + '</th>').join('') + '</tr>' +
+    rows.map(r => '<tr>' + '<td>' + esc(r[0]) + '</td>' + cols.map(c => '<td class="n">' + (c[2] ? rs(r[1][c[1]]) : fmt(r[1][c[1]])) + '</td>').join('') + '</tr>').join('') +
+    '<tr class="tot"><td>Total</td>' + cols.map(c => '<td class="n">' + (c[2] ? rs(tot[c[1]]) : fmt(tot[c[1]])) + '</td>').join('') + '</tr></table></div></div>';
+  return h;
+}
+/* ======================= INSIGHT CHARTS (plain SVG, no outside libraries) ======================= */
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ymLabel = k => MON[+k.slice(5, 7) - 1] + ' ' + k.slice(2, 4);
+const tipAttr = t => ' data-tip="' + esc(t) + '"';
+(function tooltips() {
+  const tip = () => $('tip');
+  document.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (!t) return; tip().innerHTML = t.getAttribute('data-tip').replace(/\n/g, '<br>'); tip().style.display = 'block'; });
+  document.addEventListener('mousemove', e => { const t = tip(); if (t.style.display !== 'block') return; const x = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8); t.style.left = x + 'px'; t.style.top = (e.clientY + 16) + 'px'; });
+  document.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('[data-tip]')) tip().style.display = 'none'; });
+})();
+function niceMax(v) { if (v <= 0) return 4; const st = v / 4, p = Math.pow(10, Math.floor(Math.log10(st))), m = st / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p * 4; }
+function shortNum(v, money) {
+  if (money) { if (v >= 1e7) return '₹' + +(v / 1e7).toFixed(2) + ' Cr'; if (v >= 1e5) return '₹' + +(v / 1e5).toFixed(0) + ' L'; return '₹' + fmt(v); }
+  return v >= 1000 ? +(v / 1000).toFixed(1) + 'k' : fmt(v);
+}
+function monthRange(objs, months) {
+  const keys = []; objs.forEach(o => Object.keys(o || {}).forEach(k => keys.push(k)));
+  if (!keys.length) return [];
+  keys.sort(); let [y, m] = keys[0].split('-').map(Number);
+  const now = new Date(); const endY = now.getFullYear(), endM = now.getMonth() + 1;
+  const out = [];
+  while (y < endY || (y === endY && m <= endM)) { out.push(y + '-' + ('0' + m).slice(-2)); m++; if (m > 12) { m = 1; y++; } }
+  return months ? out.slice(-months) : out;
+}
+/** vertical bars; series stack when there is more than one */
+function colChart(labels, series, o) {
+  o = o || {}; const W = o.w || 760, H = o.h || 230, L = 54, R = 8, T = 10, Bm = 28;
+  const pw = W - L - R, ph = H - T - Bm, n = labels.length || 1, bw = pw / n;
+  const tot = labels.map((_, i) => series.reduce((a, s) => a + (s.values[i] || 0), 0));
+  const max = niceMax(Math.max(...tot, 0)), yv = v => T + ph - v / max * ph;
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = max * i / 4, yy = yv(v); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + (i ? 'var(--grid)' : 'var(--axis)') + '"/><text x="' + (L - 6) + '" y="' + (yy + 4) + '" text-anchor="end">' + shortNum(v, o.money) + '</text>'; }
+  const every = Math.ceil(n / (W < 600 ? 7 : 12));
+  labels.forEach((lb, i) => {
+    const x = L + i * bw, w = Math.max(2, bw - Math.min(6, bw * .25));
+    let y0 = T + ph;
+    const tipTxt = (o.labelFmt ? o.labelFmt(lb) : lb) + '\n' + series.map(s => s.name + ': ' + (o.money ? rs(s.values[i] || 0) : fmt(s.values[i] || 0))).join('\n') + (series.length > 1 ? '\nTotal: ' + (o.money ? rs(tot[i]) : fmt(tot[i])) : '') + (o.extraTip ? '\n' + o.extraTip(i) : '');
+    series.forEach((s, si) => {
+      const v = s.values[i] || 0; if (!v) return;
+      const hgt = v / max * ph, gap = si ? 2 : 0;
+      const yy = y0 - hgt;
+      g += '<rect class="mk" x="' + (x + (bw - w) / 2) + '" y="' + yy + '" width="' + w + '" height="' + Math.max(0, hgt - gap) + '" rx="' + Math.min(3, w / 2) + '" fill="' + s.color + '"/>';
+      y0 = yy;
+    });
+    g += '<rect class="hit" x="' + x + '" y="' + T + '" width="' + bw + '" height="' + ph + '"' + tipAttr(tipTxt) + '/>';
+    if (i % every === 0) g += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + (o.labelFmt ? o.labelFmt(lb) : lb) + '</text>';
+  });
+  return '<svg class="ch" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.title || 'chart') + '">' + g + '</svg>' + xTable(o.title, [o.xHead || 'Month'].concat(series.map(s => s.name + (o.money ? ' (Rs)' : ''))).concat(series.length > 1 ? ['Total' + (o.money ? ' (Rs)' : '')] : []), labels.map((lb, i) => [o.labelFmt ? o.labelFmt(lb) : lb].concat(series.map(s => s.values[i] || 0)).concat(series.length > 1 ? [tot[i]] : [])));
+}
+/** single line, with markers on hover */
+function lineChart(labels, values, o) {
+  o = o || {}; const W = o.w || 760, H = o.h || 200, L = 54, R = 10, T = 10, Bm = 28;
+  const pw = W - L - R, ph = H - T - Bm, n = labels.length;
+  const max = niceMax(Math.max(...values, 0)), xv = i => L + (n < 2 ? pw / 2 : i / (n - 1) * pw), yv = v => T + ph - v / max * ph;
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = max * i / 4, yy = yv(v); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + (i ? 'var(--grid)' : 'var(--axis)') + '"/><text x="' + (L - 6) + '" y="' + (yy + 4) + '" text-anchor="end">' + shortNum(v) + '</text>'; }
+  g += '<path d="' + values.map((v, i) => (i ? 'L' : 'M') + xv(i).toFixed(1) + ' ' + yv(v).toFixed(1)).join('') + 'L' + xv(n - 1) + ' ' + (T + ph) + 'L' + xv(0) + ' ' + (T + ph) + 'Z" fill="' + o.color + '" opacity=".10"/>';
+  g += '<path d="' + values.map((v, i) => (i ? 'L' : 'M') + xv(i).toFixed(1) + ' ' + yv(v).toFixed(1)).join('') + '" fill="none" stroke="' + o.color + '" stroke-width="2" stroke-linejoin="round"/>';
+  const every = Math.ceil(n / (W < 600 ? 7 : 12)), step = n > 1 ? pw / (n - 1) : pw;
+  labels.forEach((lb, i) => {
+    g += '<g><rect class="hit" x="' + (xv(i) - step / 2) + '" y="' + T + '" width="' + step + '" height="' + ph + '"' + tipAttr(ymLabel(lb) + '\n' + (o.name || '') + ': ' + fmt(values[i])) + '/><circle class="mk" cx="' + xv(i) + '" cy="' + yv(values[i]) + '" r="4" fill="' + o.color + '" stroke="#fff" stroke-width="2" opacity="' + (i === n - 1 ? 1 : 0) + '"/></g>';
+    if (i % every === 0) g += '<text x="' + xv(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + ymLabel(lb) + '</text>';
+  });
+  g += '<text x="' + (xv(n - 1) - 4) + '" y="' + (yv(values[n - 1]) - 9) + '" text-anchor="end" style="fill:var(--ink);font-weight:700">' + fmt(values[n - 1]) + '</text>';
+  return '<svg class="ch" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.title || 'chart') + '">' + g + '</svg>' + xTable(o.title, ['Month', o.name || 'Value'], labels.map((lb, i) => [ymLabel(lb), values[i]]));
+}
+/** horizontal 100% stacked bars: rows = [{label, parts:[n..], note}] */
+function stack100(rows, names, colors, o) {
+  o = o || {};
+  const leg = '<div class="legend">' + names.map((nm, i) => '<span><i style="background:' + colors[i] + '"></i>' + esc(nm) + '</span>').join('') + '</div>';
+  return leg + '<div class="pipe" style="grid-template-columns:' + (o.lw || 150) + 'px 1fr ' + (o.rw || 90) + 'px">' + rows.map(r => {
+    const t = r.parts.reduce((a, b) => a + b, 0) || 1;
+    return '<div>' + esc(r.label) + '</div><div style="display:flex;gap:2px;height:18px">' + r.parts.map((v, i) => v ? '<div style="flex:' + v + ';background:' + colors[i] + ';border-radius:4px;min-width:2px"' + tipAttr(r.label + '\n' + names[i] + ': ' + fmt(v) + ' (' + Math.round(v / t * 100) + '%)') + '></div>' : '').join('') +
+      (r.parts.every(v => !v) ? '<div style="flex:1;background:#eef3f0;border-radius:4px"></div>' : '') + '</div><div class="n small">' + (r.note || fmt(t)) + '</div>';
+  }).join('') + '</div>' + xTable(o.title || '', [o.xHead || 'Item'].concat(names).concat(['Total']).concat(rows.some(r => r.note) ? ['Note'] : []), rows.map(r => [r.label].concat(r.parts).concat([r.parts.reduce((a, b) => a + b, 0)]).concat(rows.some(x => x.note) ? [r.note || ''] : [])));
+}
+/* sequential ramp (blue 100 → 700) for the scorecard */
+const RAMP = ['#cce3fd', '#b6d5f8', '#9dc8f7', '#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#2370cd', '#1b64be', '#1757ac', '#0f4a96', '#0e3d7e'];
+function heat(p) { if (p === null || isNaN(p)) return 'background:#f4f6f5;color:#9aa'; const i = Math.max(0, Math.min(RAMP.length - 1, Math.round(p / 100 * (RAMP.length - 1)))); return 'background:' + RAMP[i] + ';color:' + (i >= 6 ? '#fff' : '#0b2a4a'); }
+const QCOL = ['var(--q1)', 'var(--q2)', 'var(--q3)', 'var(--q4)'];
+const COMM = [['Agri/Horti', 'var(--c-agri)'], ['Fishery', 'var(--c-fish)'], ['Piggery', 'var(--c-pig)'], ['Goatery', 'var(--c-goat)']];
+function unitLevel() {
+  return DF.group || (B.user.role === 'BLOCK' || DF.block || DF.district ? 'block' : DF.dpmu ? 'district' : (B.geo.map(g => g[0]).filter((v, i, a) => a.indexOf(v) === i).length > 1 ? 'dpmu' : 'district'));
+}
+function unitRows(extraPred) {
+  const lvl = unitLevel(), idx = { dpmu: 0, district: 1, block: 2 }[lvl];
+  const units = B.geo.filter(g => blkOk(g[2])).map(g => g[idx]).filter((v, i, a) => a.indexOf(v) === i);
+  return { lvl: lvl, rows: units.map(un => [un, sumCells((b, c) => blkOk(b) && B.geo.find(g => g[2] === b)[idx] === un && (extraPred ? extraPred(c) : (!DF.commodity || c === DF.commodity)))]) };
+}
+function groupPicker() {
+  const lvl = unitLevel();
+  return '<span class="small">Show by <select onchange="DF.group=this.value;drawDash()">' + [['dpmu', 'DPMU'], ['district', 'District'], ['block', 'Block']].map(x => '<option value="' + x[0] + '"' + (x[0] === lvl ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></span>';
+}
+function insight(txt) { return '<div class="note ok" style="margin:10px 0 0">💡 ' + txt + '</div>'; }
+const cardH = (title, color, inner, right) => '<div class="card top" style="--bc:' + color + '"><div class="row" style="justify-content:space-between"><h3 style="margin:0">' + title + '</h3>' + (right || '') + '</div>' + inner + '</div>';
+
+/* ---------------- Trends ---------------- */
+let TR_RANGE = 24;
+function dashTrends() {
+  const s = sumCells((b, c) => blkOk(b) && (!DF.commodity || c === DF.commodity));
+  const all = monthRange([s.mF, s.mEc, s.mWc]);
+  const labels = TR_RANGE ? all.slice(-TR_RANGE) : all;
+  if (!labels.length) return '<div class="card">No dated records yet.</div>';
+  const formed = labels.map(k => (s.mF || {})[k] || 0);
+  let cum0 = 0; Object.keys(s.mF || {}).forEach(k => { if (k < labels[0]) cum0 += s.mF[k]; });
+  const cum = []; formed.reduce((a, v, i) => (cum[i] = a + v), cum0);
+  const ec = labels.map(k => (s.mEc || {})[k] || 0), wc = labels.map(k => (s.mWc || {})[k] || 0);
+  const peakI = formed.indexOf(Math.max(...formed));
+  const sum = (a, f, t) => a.slice(f, t).reduce((x, y) => x + y, 0);
+  const rel = labels.map((_, i) => ec[i] + wc[i]), L3 = sum(rel, -3), P3 = sum(rel, -6, -3);
+  const picker = '<span class="small">Period <select onchange="TR_RANGE=+this.value;drawDash()">' + [[12, 'Last 12 months'], [24, 'Last 24 months'], [36, 'Last 36 months'], [0, 'All time']].map(x => '<option value="' + x[0] + '"' + (x[0] === TR_RANGE ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></span>';
+  const relPeak = rel.indexOf(Math.max(...rel));
+  return '<div class="grid2">' +
+    cardH('PGs formed per month', '#1f9d63', colChart(labels, [{ name: 'PGs formed', color: '#1f9d63', values: formed }], { w: 520, h: 240, labelFmt: ymLabel, title: 'PGs formed per month', extraTip: i => 'Total by then: ' + fmt(cum[i]) }) +
+      insight('Busiest month: <b>' + ymLabel(labels[peakI]) + '</b> with ' + fmt(formed[peakI]) + ' PGs. ' + fmt(sum(formed, -3)) + ' PGs were formed in the last 3 months.'), picker) +
+    cardH('Total PGs over time', '#1f9d63', lineChart(labels, cum, { w: 520, h: 240, color: '#1f9d63', name: 'Total PGs', title: 'Cumulative PGs formed' }) +
+      insight('From <b>' + fmt(cum0 + formed[0]) + '</b> PGs in ' + ymLabel(labels[0]) + ' to <b>' + fmt(cum[cum.length - 1]) + '</b> now.')) +
+    '</div>' +
+    cardH('Money released to PGs per month', 'var(--s-wc)', '<div class="legend"><span><i style="background:var(--s-ec)"></i>Establishment Cost (EC)</span><span><i style="background:var(--s-wc)"></i>Working Capital (WC, both tranches)</span></div>' +
+      colChart(labels, [{ name: 'EC', color: 'var(--s-ec)', values: ec }, { name: 'WC', color: 'var(--s-wc)', values: wc }], { money: true, labelFmt: ymLabel, h: 250, title: 'Funds released per month' }) +
+      insight('Last 3 months: <b>' + rs(L3) + '</b> released, ' + (P3 ? (L3 >= P3 ? '▲ ' : '▼ ') + Math.abs(Math.round((L3 - P3) / P3 * 100)) + '% compared with the 3 months before (' + rs(P3) + ')' : 'nothing in the 3 months before') + '. Biggest month: <b>' + ymLabel(labels[relPeak]) + '</b> (' + rs(rel[relPeak]) + '). Months use the release date entered for each PG.'));
+}
+
+/* ---------------- Fund flow speed ---------------- */
+const STAGES = [['ecSan', 'EC: sanction order → CLF'], ['ecRel', 'EC: CLF → PG'], ['wcSan', 'WC: sanction order → CLF'], ['wcRel', 'WC: CLF → PG (1st tranche)'], ['wcT2', 'WC: 1st → 2nd tranche']];
+function dashSpeed() {
+  const s = sumCells((b, c) => blkOk(b) && (!DF.commodity || c === DF.commodity));
+  const avg = k => s['d_' + k] && s['d_' + k][0] ? Math.round(s['d_' + k][1] / s['d_' + k][0]) : null;
+  const k = STAGES.map(st => '<div class="k"><b>' + (avg(st[0]) === null ? '–' : avg(st[0]) + ' days') + '</b><span>' + st[1] + '<br>average · ' + fmt((s['d_' + st[0]] || [0])[0]) + ' PGs</span></div>').join('');
+  const rows = STAGES.map(st => { const d = s['d_' + st[0]] || [0, 0, 0, 0, 0, 0]; return { label: st[1], parts: d.slice(2), note: d[0] ? Math.round(d[1] / d[0]) + ' d avg' : '–' }; });
+  const slow = STAGES.map(st => [st[1], avg(st[0])]).filter(x => x[1] !== null).sort((a, b) => b[1] - a[1])[0];
+  // block table
+  const ur = unitRows();
+  const tbl = xTable('Average days', [ur.lvl.toUpperCase()].concat(STAGES.map(s => s[1] + ' (avg days)')).concat(STAGES.map(s => s[1] + ' (PGs)')).concat(['EC parked at CLF', 'WC parked at CLF', '2nd tranche pending (PGs)', '2nd tranche pending (Rs)']),
+    ur.rows.map(r => [r[0]].concat(STAGES.map(st => { const d = r[1]['d_' + st[0]]; return d && d[0] ? Math.round(d[1] / d[0]) : ''; })).concat(STAGES.map(st => (r[1]['d_' + st[0]] || [0])[0])).concat([(r[1].park_ec || [0, 0, 0]).reduce((a, b) => a + b, 0), (r[1].park_wc || [0, 0, 0]).reduce((a, b) => a + b, 0), r[1].t2n || 0, r[1].t2amt || 0]))) +
+    '<div class="tbl" style="margin-top:8px"><table class="heat xskip"><tr><th>' + ur.lvl.toUpperCase() + '</th>' + STAGES.map(st => '<th class="n">' + st[1] + '</th>').join('') + '<th class="n">EC parked at CLF</th><th class="n">WC parked at CLF</th><th class="n">2nd tranche pending</th></tr>' +
+    ur.rows.map(r => '<tr><td>' + esc(r[0]) + '</td>' + STAGES.map(st => { const d = r[1]['d_' + st[0]]; const a = d && d[0] ? Math.round(d[1] / d[0]) : null; const b = a === null ? -1 : a <= 7 ? 0 : a <= 30 ? 1 : a <= 90 ? 2 : 3; return '<td class="hc" style="' + (b < 0 ? 'background:#f4f6f5;color:#9aa' : 'background:' + ['#cce3fd', '#84b9f3', '#1b64be', '#0e3d7e'][b] + ';color:' + (b >= 2 ? '#fff' : '#0b2a4a')) + '"' + tipAttr(r[0] + ' · ' + st[1] + '\n' + (a === null ? 'no dated records' : 'average ' + a + ' days over ' + d[0] + ' PGs')) + '>' + (a === null ? '–' : a + ' d') + '</td>'; }).join('') +
+      '<td class="n">' + fmt((r[1].park_ec || [0, 0, 0]).reduce((a, b) => a + b, 0)) + '</td><td class="n">' + fmt((r[1].park_wc || [0, 0, 0]).reduce((a, b) => a + b, 0)) + '</td><td class="n">' + fmt(r[1].t2n || 0) + (r[1].t2amt ? ' · ' + rs(r[1].t2amt) : '') + '</td></tr>').join('') + '</table></div>';
+  const pe = s.park_ec || [0, 0, 0], pw = s.park_wc || [0, 0, 0];
+  return '<div class="kpi-s">' + k + '</div>' +
+    cardH('How long each step takes', 'var(--q3)', stack100(rows, ['Within 7 days', '8–30 days', '31–90 days', 'More than 90 days'], QCOL, { lw: 210, rw: 80 }) +
+      (slow ? insight('The slowest step is <b>' + slow[0] + '</b> (about ' + slow[1] + ' days on average). ' + (avg('ecSan') !== null && avg('ecRel') !== null ? (avg('ecRel') + (avg('wcRel') || 0) > avg('ecSan') + (avg('wcSan') || 0) ? 'Money moves from the District to the CLF faster than from the CLF to the PG – the CLF stage is where most of the waiting happens.' : 'Most of the waiting happens before the money reaches the CLF.') : '')) : '')) +
+    '<div class="grid2">' +
+    cardH('Money waiting at the CLF (not yet given to PGs)', 'var(--s-wc)', stack100([{ label: 'EC', parts: pe }, { label: 'WC', parts: pw }], ['Up to 30 days', '31–90 days', 'Over 90 days'], ['var(--q1)', 'var(--q3)', 'var(--q4)'], { lw: 60, rw: 70 }) +
+      insight(fmt(pe[2] + pw[2]) + ' PGs have had money sitting at the CLF for over 90 days. Open <a href="#" onclick="DTAB=\'attn\';ATT=\'EC at CLF, not released to PG\';drawDash();return false">Needs attention</a> for the list.')) +
+    cardH('WC 2nd tranche', 'var(--s-wc)', '<div class="kpi-s" style="grid-template-columns:1fr 1fr 1fr;margin:8px 0 0"><div class="k"><b>' + fmt(s.t2n || 0) + '</b><span>PGs still to get the 2nd tranche</span></div><div class="k"><b>' + rs(s.t2amt || 0) + '</b><span>amount still to be released</span></div><div class="k"><b>' + fmt(s.t2old || 0) + '</b><span>waiting over 90 days since the 1st tranche</span></div></div>') +
+    '</div>' + cardH({ dpmu: 'DPMU', district: 'District', block: 'Block' }[ur.lvl] + '-wise average days', 'var(--q3)', '<p class="small muted" style="margin:6px 0 0">Darker = slower. Hover a cell for the number of PGs behind the average.</p>' + tbl, groupPicker());
+}
+
+/* ---------------- Block scorecard (heatmap) ---------------- */
+let SC_SORT = 'overall';
+function dashScore() {
+  const ur = unitRows();
+  const tg = un => { const bl = B.geo.filter(g => blkOk(g[2]) && g[{ dpmu: 0, district: 1, block: 2 }[ur.lvl]] === un).map(g => g[2]); return bl.reduce((a, b) => a + (DASH.targets[b] || [0, 0, 0]).reduce((x, y) => x + y, 0), 0); };
+  const IND = [
+    ['Target achieved', (r, un) => { const t = tg(un); return t ? Math.min(100, r.pgs / t * 100) : null; }, 'PGs formed ÷ target (all commodities)'],
+    ['BDP approved', r => r.bpA / r.pgs * 100], ['EC to PG', r => r.ecR / r.pgs * 100], ['WC to PG', r => r.wcR / r.pgs * 100],
+    ['Money released', r => r.amtS ? r.amtR / r.amtS * 100 : null, 'released to PGs ÷ total amount'],
+    ['Activity started', r => r.act / r.pgs * 100], ['BOR installed', r => r.bor / r.pgs * 100], ['CSP selected', r => r.csp / r.pgs * 100],
+    ['QR installed', r => r.qrI / r.pgs * 100], ['Dual auth.', r => r.dual / r.pgs * 100], ['Graded', r => r.graded / r.pgs * 100]
+  ];
+  let rows = ur.rows.filter(r => r[1].pgs).map(r => { const v = IND.map(ind => ind[1](r[1], r[0])); const ok = v.filter(x => x !== null && !isNaN(x)); return { un: r[0], pgs: r[1].pgs, v: v, overall: ok.length ? ok.reduce((a, b) => a + b, 0) / ok.length : 0 }; });
+  const si = IND.findIndex(x => x[0] === SC_SORT);
+  rows.sort((a, b) => si < 0 ? a.overall - b.overall : ((a.v[si] === null ? 999 : a.v[si]) - (b.v[si] === null ? 999 : b.v[si])));
+  const weakest = IND.map((ind, i) => { const ok = rows.map(r => r.v[i]).filter(x => x !== null && !isNaN(x)); return [ind[0], ok.length ? ok.reduce((a, b) => a + b, 0) / ok.length : 101]; }).sort((a, b) => a[1] - b[1]);
+  const th = (l, key, help) => '<th class="n" style="cursor:pointer"' + (help ? tipAttr(help) : '') + ' onclick="SC_SORT=\'' + key + '\';drawDash()">' + l + (SC_SORT === key ? ' ▲' : '') + '</th>';
+  const t = '<div class="tbl" style="margin-top:8px"><table class="heat"><tr><th>' + ur.lvl.toUpperCase() + '</th><th class="n">PGs</th>' + th('Overall', 'overall', 'Average of all the columns') + IND.map(x => th(x[0], x[0], x[2])).join('') + '</tr>' +
+    rows.map(r => '<tr><td><b>' + esc(r.un) + '</b></td><td class="n">' + fmt(r.pgs) + '</td><td class="hc" style="' + heat(r.overall) + '">' + Math.round(r.overall) + '%</td>' +
+      r.v.map((v, i) => '<td class="hc" style="' + heat(v) + '"' + tipAttr(r.un + ' · ' + IND[i][0] + '\n' + (v === null || isNaN(v) ? 'not available' : Math.round(v) + '%')) + '>' + (v === null || isNaN(v) ? '–' : Math.round(v) + '%') + '</td>').join('') + '</tr>').join('') + '</table></div>';
+  const leg = '<div class="legend" style="margin-top:10px"><span>0%</span>' + RAMP.map(c => '<i style="background:' + c + ';width:18px;border-radius:2px"></i>').join('') + '<span>100%</span><span class="muted">· click a heading to sort, lowest first</span></div>';
+  return cardH('Scorecard: share of PGs that have reached each step', 'var(--q2)', leg + t +
+    (rows.length ? insight((rows.length > 1 ? 'Lowest overall: <b>' + esc(rows.slice().sort((a, b) => a.overall - b.overall)[0].un) + '</b>. ' : '') + 'Weakest areas: <b>' + weakest.slice(0, 3).map(w => w[0] + ' (' + Math.round(w[1]) + '%)').join(', ') + '</b>.') : ''), groupPicker());
+}
+
+/* ---------------- Commodity & gradation ---------------- */
+const CRIT = ['Regular meetings', 'Member attendance', 'Sub-committee meetings', 'Record keeping', 'Business plan', 'Loan repayment', 'Idle fund', 'Members doing the activity', 'Own office & infrastructure', 'Training / exposure visits', 'Total turnover'];
+const CMAX = [10, 10, 10, 10, 10, 10, 10, 10, 10, 5, 10];
+function dashMix() {
+  const ur = unitRows(() => true);
+  const comm = stack100(ur.rows.map(r => {
+    const by = COMM.map(cm => sumCells((b, c) => blkOk(b) && B.geo.find(g => g[2] === b)[{ dpmu: 0, district: 1, block: 2 }[ur.lvl]] === r[0] && c === cm[0]).pgs || 0);
+    return { label: r[0], parts: by, note: fmt(by.reduce((a, b) => a + b, 0)) + ' PGs' };
+  }), COMM.map(c => c[0]), COMM.map(c => c[1]), { lw: 140, rw: 80 });
+  return cardH('Commodity mix', 'var(--c-agri)', '<p class="small muted" style="margin:6px 0 0">The commodity filter above does not apply here. Grades by commodity are in the 📝 Gradation tab.</p>' + comm, groupPicker());
+}
+
+
+/* ---------------- Spider (radar) charts for the 11 gradation criteria ---------------- */
+const SHORTC = ['Meetings', 'Attendance', 'Sub-committee', 'Records', 'Business plan', 'Loan repayment', 'Idle fund', 'Members active', 'Office & infra', 'Training', 'Turnover'];
+const BENCH = 70; // A-grade level, used as the "good" line
+/** average % of full marks per criterion for a set of grad rows (impossible marks left out) */
+function profile(rows) {
+  return CRIT.map((_, i) => { const v = rows.map(r => r[7][i]).filter(m => m !== null && m <= CMAX[i]); return v.length ? v.reduce((a, b) => a + b, 0) / v.length / CMAX[i] * 100 : null; });
+}
+/** whole-state average profile from the server (all PGs, whatever the login's area); commodity optional */
+function stateProfile(commodity) {
+  const sg = DASH.stateGrad || {}, keys = Object.keys(sg).filter(k => !commodity || k === commodity);
+  return CRIT.map((_, i) => { let s = 0, n = 0; keys.forEach(k => { s += sg[k][i][0]; n += sg[k][i][1]; }); return n ? s / n / CMAX[i] * 100 : null; });
+}
+function withMarks(rows) { return rows.filter(r => r[7].some(m => m !== null)); }
+/** series: [{name, color, values[11] (0-100), dash, fill}] */
+function radar(series, o) {
+  o = o || {}; const S = o.size || 440, small = S < 300, cx = S / 2, cy = S / 2 + (small ? 4 : 6), R = S / 2 - (small ? 34 : 78), n = SHORTC.length;
+  const ang = i => -Math.PI / 2 + i * 2 * Math.PI / n, pt = (i, p) => [cx + Math.cos(ang(i)) * R * p / 100, cy + Math.sin(ang(i)) * R * p / 100];
+  const poly = p => SHORTC.map((_, i) => pt(i, p).map(v => v.toFixed(1)).join(',')).join(' ');
+  let g = '';
+  [25, 50, 75, 100].forEach(p => g += '<polygon points="' + poly(p) + '" fill="none" stroke="var(--grid)"/>');
+  if (!small) [25, 50, 75, 100].forEach(p => g += '<text x="' + (cx + 3) + '" y="' + (cy - R * p / 100 + 10) + '" style="font-size:9.5px;fill:#999">' + p + '%</text>');
+  g += '<polygon points="' + poly(BENCH) + '" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  SHORTC.forEach((lb, i) => {
+    const e = pt(i, 100); g += '<line x1="' + cx + '" y1="' + cy + '" x2="' + e[0] + '" y2="' + e[1] + '" stroke="var(--grid)"/>';
+    if (!small) { const t = pt(i, 116), c = Math.cos(ang(i)); g += '<text x="' + t[0] + '" y="' + (t[1] + 4) + '" text-anchor="' + (Math.abs(c) < .2 ? 'middle' : c > 0 ? 'start' : 'end') + '" style="font-size:11.5px;fill:var(--ink);font-weight:600">' + lb + '</text>'; }
+  });
+  series.forEach(s => {
+    const pts = s.values.map((v, i) => pt(i, v === null ? 0 : v));
+    g += '<polygon points="' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ') + '" fill="' + (s.fill === false ? 'none' : s.color) + '" fill-opacity="' + (s.fill === false ? 0 : .14) + '" stroke="' + s.color + '" stroke-width="' + (small ? 1.6 : 2) + '"' + (s.dash ? ' stroke-dasharray="4 3"' : '') + ' stroke-linejoin="round"/>';
+  });
+  // hover targets: one per axis, listing every series
+  SHORTC.forEach((lb, i) => {
+    series.forEach(s => { if (s.dot !== false && s.values[i] !== null) { const p = pt(i, s.values[i]); g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (small ? 2.2 : 3.5) + '" fill="' + s.color + '" stroke="#fff" stroke-width="1.2"/>'; } });
+    const e = pt(i, 108); g += '<circle class="hit" cx="' + e[0] + '" cy="' + e[1] + '" r="' + (small ? 14 : 22) + '"' + tipAttr(CRIT[i] + ' (out of ' + CMAX[i] + ')\n' + series.map(s => s.name + ': ' + (s.values[i] === null ? '–' : Math.round(s.values[i]) + '%')).join('\n') + '\nGood line: ' + BENCH + '%') + '/>';
+    const m = pt(i, 55); g += '<line class="hit" x1="' + cx + '" y1="' + cy + '" x2="' + e[0] + '" y2="' + e[1] + '" stroke="transparent" stroke-width="' + (small ? 10 : 18) + '"' + tipAttr(CRIT[i] + '\n' + series.map(s => s.name + ': ' + (s.values[i] === null ? '–' : Math.round(s.values[i]) + '%')).join('\n')) + '/>';
+  });
+  return '<svg class="ch" viewBox="0 0 ' + S + ' ' + (S + (small ? 6 : 10)) + '" role="img" aria-label="' + esc(o.title || 'spider chart') + '" style="max-width:' + S + 'px;margin:0 auto">' + g + '</svg>' + (o.size && o.size < 300 ? '' : xTable(o.title, ['Criterion', 'Out of'].concat(series.map(s => s.name + ' (% of full marks)')), CRIT.map((cr, i) => [cr, CMAX[i]].concat(series.map(s => s.values[i] === null ? '' : s.values[i])))));
+}
+function radarLegend(series) {
+  return '<div class="legend" style="justify-content:center">' + series.map(s => '<span><i style="background:' + (s.dash ? 'repeating-linear-gradient(90deg,' + s.color + ' 0 4px,transparent 4px 6px)' : s.color) + ';height:3px;width:18px"></i>' + esc(s.name) + '</span>').join('') +
+    '<span><i style="background:repeating-linear-gradient(90deg,#16a34a 0 5px,transparent 5px 8px);height:3px;width:18px"></i>Good line (' + BENCH + '%)</span></div>';
+}
+/** strengths & gaps against the good line: diverging bars, sorted */
+function gapBars(vals, ref) {
+  const rows = vals.map((v, i) => [i, v]).filter(x => x[1] !== null).sort((a, b) => b[1] - a[1]);
+  const W = 1000, rowH = 26, L = 170, R = 60, H = rows.length * rowH + 34, mid = L + (W - L - R) / 2, half = (W - L - R) / 2;
+  let g = '<line x1="' + mid + '" x2="' + mid + '" y1="4" y2="' + (H - 22) + '" stroke="#999"/>';
+  rows.forEach((r, k) => {
+    const d = r[1] - BENCH, y = 6 + k * rowH, w = Math.min(half, Math.abs(d) / 70 * half), good = d >= 0;
+    g += '<text x="' + (L - 8) + '" y="' + (y + 14) + '" text-anchor="end" style="fill:var(--ink);font-size:12.5px">' + CRIT[r[0]] + '</text>';
+    g += '<rect x="' + (good ? mid : mid - w) + '" y="' + (y + 3) + '" width="' + Math.max(1, w) + '" height="14" rx="4" fill="' + (good ? '#257de0' : '#f47230') + '"/>';
+    g += '<text x="' + (good ? mid + w + 5 : mid - w - 5) + '" y="' + (y + 14) + '" text-anchor="' + (good ? 'start' : 'end') + '" style="font-size:11px;fill:var(--ink);font-weight:600">' + Math.round(r[1]) + '%</text>';
+    g += '<rect class="hit" x="0" y="' + y + '" width="' + W + '" height="' + rowH + '"' + tipAttr(CRIT[r[0]] + '\n' + Math.round(r[1]) + '% of full marks · ' + (d >= 0 ? '+' : '') + Math.round(d) + ' vs good line' + (ref && ref[r[0]] !== null ? '\nWhole state: ' + Math.round(ref[r[0]]) + '%' : '')) + '/>';
+  });
+  g += '<text x="' + (mid - 30) + '" y="' + (H - 6) + '" text-anchor="end" style="fill:#c2410c;font-weight:700">◀ gap (below ' + BENCH + '%)</text><text x="' + mid + '" y="' + (H - 6) + '" text-anchor="middle" style="font-weight:700">' + BENCH + '%</text><text x="' + (mid + 30) + '" y="' + (H - 6) + '" style="fill:#1d5fb0;font-weight:700">strength (above ' + BENCH + '%) ▶</text>';
+  return '<svg class="ch" viewBox="0 0 ' + W + ' ' + H + '">' + g + '</svg>' + xTable('Strengths and gaps', ['Criterion', '% of full marks', 'Difference from good line (' + BENCH + '%)'].concat(ref ? ['Whole state (%)'] : []), rows.map(r => [CRIT[r[0]], r[1], r[1] - BENCH].concat(ref ? [ref[r[0]]] : [])));
+}
+let RD_UNITS = 'auto';
+function radarSection(G, Gs) {
+  const GM = withMarks(Gs);
+  if (GM.length < 3) return cardH('🕸️ Spider charts', '#257de0', '<p class="muted">Fewer than 3 ' + esc(grfLabel().replace(/^\w/, x => x.toLowerCase())) + ' with marks in this selection, so there is nothing to draw. Change the filters.</p>');
+  const state = stateProfile(DF.commodity), sel = profile(GM);
+  const areaFiltered = DF.dpmu || DF.district || DF.block || B.user.role === 'BLOCK' || B.user.role === 'DISTRICT' || B.user.role === 'DPMU';
+  const filtered = areaFiltered || GRF !== 'all';
+  const areaName = DF.block || DF.district || DF.dpmu || (B.user.role === 'BLOCK' ? B.user.block : B.user.role === 'DISTRICT' ? B.user.district : B.user.role === 'DPMU' ? B.user.dpmu : 'All Tripura');
+  const selName = (GRF !== 'all' ? grfLabel() + (areaFiltered ? ' in ' : '') : '') + (GRF !== 'all' && !areaFiltered ? '' : areaName);
+  const vsName = GRF !== 'all' ? 'Whole state (all graded PGs)' : 'Whole state';
+  const A = withMarks(G.filter(r => r[6] === 'A')), Fl = withMarks(G.filter(r => r[6] === 'Fail'));
+  const pA = profile(A), pF = profile(Fl);
+  // 1. good vs struggling
+  const s1 = [{ name: 'Grade A PGs (' + A.length + ')', color: '#257de0', values: pA }, { name: 'Failed PGs (' + Fl.length + ')', color: '#f47230', values: pF }];
+  const diff = CRIT.map((_, i) => [i, (pA[i] || 0) - (pF[i] || 0)]).sort((a, b) => b[1] - a[1]);
+  const c1 = cardH('🕸️ What separates good PGs from failing ones', '#257de0', radarLegend(s1) + radar(s1, { title: 'Grade A vs failed PGs' }) +
+    (A.length && Fl.length ? insight('The biggest differences are in <b>' + diff.slice(0, 3).map(d => SHORTC[d[0]] + ' (' + Math.round(d[1]) + ' points)').join(', ') + '</b>. Focusing support on these is most likely to lift failing PGs. Both groups score similarly on <b>' + diff.slice(-2).map(d => SHORTC[d[0]]).join(' and ') + '</b>, so these do not decide the grade.') : '<p class="small muted">Needs both A-grade and failed PGs in the selection.</p>'));
+  // 2. selection vs state
+  const s2 = filtered ? [{ name: selName + ' (' + GM.length + ')', color: '#00b894', values: sel }, { name: vsName, color: '#64748b', values: state, dash: true, fill: false, dot: false }] : [{ name: 'All Tripura', color: '#00b894', values: sel }];
+  const good = sel.map((v, i) => [i, v]).filter(x => x[1] !== null && x[1] >= BENCH).sort((a, b) => b[1] - a[1]);
+  const bad = sel.map((v, i) => [i, v]).filter(x => x[1] !== null && x[1] < 50).sort((a, b) => a[1] - b[1]);
+  const c2 = cardH('🕸️ ' + esc(selName) + (filtered ? ' compared with the whole state' : ': criteria profile'), '#00b894', radarLegend(s2) + radar(s2, { title: selName + ' profile' }) +
+    insight('<b>Good:</b> ' + (good.length ? good.map(x => SHORTC[x[0]] + ' ' + Math.round(x[1]) + '%').join(', ') : 'no criterion above ' + BENCH + '% yet') + '.<br><b>Weak (below 50%):</b> ' + (bad.length ? bad.map(x => SHORTC[x[0]] + ' ' + Math.round(x[1]) + '%').join(', ') : 'none') + '.' + (filtered ? '' : ' Pick an area or a grade above to compare it with the state.')));
+  // 3. strengths & gaps
+  const c3 = cardH('Strengths and gaps: ' + esc(selName), '#f47230', '<p class="small muted" style="margin:6px 0 4px">Each criterion against the good line of ' + BENCH + '% of full marks. Blue = strength, orange = gap. Based on ' + fmt(GM.length) + ' PGs with marks.</p>' + gapBars(sel, filtered ? state : null));
+  // 4. small multiples: one spider per area
+  const lvl = unitLevel(), idx = { dpmu: 0, district: 1, block: 2 }[lvl];
+  const units = B.geo.filter(g => blkOk(g[2])).map(g => g[idx]).filter((v, i, a) => a.indexOf(v) === i);
+  const ups = units.map(un => { const rr = GM.filter(r => B.geo.find(g => g[2] === r[3])[idx] === un); const p = profile(rr); const ok = p.filter(v => v !== null); return { un: un, n: rr.length, p: p, avg: ok.length ? ok.reduce((a, b) => a + b, 0) / ok.length : 0 }; }).filter(u => u.n >= 3).sort((a, b) => b.avg - a.avg);
+  const multiples = ups.length > 1 ? cardH('🕸️ One spider per ' + { dpmu: 'DPMU', district: 'district', block: 'block' }[lvl] + (GRF !== 'all' ? ' – ' + esc(grfLabel().replace(/^\w/, x => x.toLowerCase())) + ' only' : '') + ' (grey dashed = whole state)', '#5b4bdb',
+    '<p class="small muted" style="margin:6px 0 8px">Same scale everywhere, best first. A shape that bulges past the grey line is ahead of the state on that criterion; a dent is a gap. Hover a spoke for the numbers. Areas with fewer than 3 graded PGs are left out.</p>' +
+    xTable('One spider per area', [lvl.toUpperCase(), 'Graded PGs with marks', 'Average (% of full marks)'].concat(CRIT.map(cr => cr + ' (%)')), ups.map(u => [u.un, u.n, u.avg].concat(u.p.map(v => v === null ? '' : v))).concat([['Whole state', '', ''].concat(state.map(v => v === null ? '' : v))])) +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px">' + ups.map(u => {
+      const lows = u.p.map((v, i) => [i, v]).filter(x => x[1] !== null).sort((a, b) => a[1] - b[1]).slice(0, 2);
+      return '<div style="border:1px solid var(--line);border-radius:12px;padding:8px 8px 10px;background:#fff"><div style="font-weight:700;text-align:center">' + esc(u.un) + '</div><div class="small muted" style="text-align:center">' + u.n + ' PGs · avg ' + Math.round(u.avg) + '%</div>' +
+        radar([{ name: 'Whole state', color: '#64748b', values: state, dash: true, fill: false, dot: false }, { name: u.un, color: '#5b4bdb', values: u.p }], { size: 210, title: u.un }) +
+        '<div class="small" style="text-align:center;color:#c2410c">Gaps: ' + lows.map(x => SHORTC[x[0]]).join(', ') + '</div></div>';
+    }).join('') + '</div>', groupPicker()) : '';
+  return '<div class="grid2">' + c1 + c2 + '</div>' + c3 + multiples;
+}
+/** spider chart for one PG, opened from the follow-up list */
+function pgRadar(recId) {
+  const r = (DASH.grad || []).find(x => x[0] === recId); if (!r) return;
+  const p = r[7].map((m, i) => m === null ? null : Math.min(100, m / CMAX[i] * 100));
+  const blk = profile(withMarks(DASH.grad.filter(x => x[3] === r[3]))), state = stateProfile();
+  const s = [{ name: r[2], color: '#f47230', values: p }, { name: r[3] + ' block average', color: '#257de0', values: blk, fill: false, dot: false }, { name: 'State average', color: '#64748b', values: state, dash: true, fill: false, dot: false }];
+  const low = p.map((v, i) => [i, v]).filter(x => x[1] !== null).sort((a, b) => a[1] - b[1]);
+  modal('<h3 style="margin-top:0">' + esc(r[2]) + ' <span class="small muted">' + esc(r[1]) + ' · ' + esc(r[3]) + ' · ' + esc(r[4]) + '</span></h3><div class="small">Marks <b>' + (r[5] === '' ? '–' : r[5]) + '</b> · Grade <b>' + esc(r[6]) + '</b></div>' +
+    (r[7].some(m => m !== null) ? radarLegend(s) + radar(s, { size: 460, title: r[2] }) + '<p class="small"><b>Work on first:</b> ' + low.slice(0, 3).map(x => CRIT[x[0]] + ' (' + fmt(r[7][x[0]]) + '/' + CMAX[x[0]] + ')').join(', ') + '</p>' : '<p class="muted">The 11 marks were not entered for this PG.</p>') +
+    '<div class="row" style="justify-content:flex-end"><button class="btn sec" onclick="closeModal()">Close</button><button class="btn" onclick="closeModal();openPG(\'' + r[0] + '\')">Open PG</button></div>');
+  $('modalBox').style.maxWidth = '600px';
+}
+
+/* ---------------- Gradation ---------------- */
+// grad rows: [recId, pgId, name, block, commodity, total, grade, [g1..g11], 'yyyy-mm']
+let GRF = 'all'; // grade filter for the Gradation tab
+const GRF_OPTS = [['all', 'All graded PGs'], ['A', 'Grade A PGs'], ['B', 'Grade B PGs'], ['C', 'Grade C PGs'], ['Fail', 'Failed PGs'], ['near', 'PGs just below a cut-off']];
+function grfLabel() { return GRF_OPTS.find(x => x[0] === GRF)[1]; }
+function applyGrf(G) { return GRF === 'all' ? G : GRF === 'near' ? G.filter(r => r[5] !== '' && nearMiss(r[5])) : G.filter(r => r[6] === GRF); }
+const GCOL = { A: 'var(--q4)', B: 'var(--q3)', C: 'var(--q2)', Fail: 'var(--q1)' };
+const CUTS = [[55, 'C'], [60, 'B'], [70, 'A']];
+function nearMiss(t) { for (const c of CUTS) if (t < c[0] && t >= c[0] - 3) return c; return null; }
+function weakest(marks, n) {
+  return marks.map((m, i) => [i, m === null ? null : m / CMAX[i]]).filter(x => x[1] !== null).sort((a, b) => a[1] - b[1]).slice(0, n).map(x => CRIT[x[0]] + ' (' + fmt(marks[x[0]]) + '/' + CMAX[x[0]] + ')');
+}
+function applyGrfCount(G, k) { const s = GRF; GRF = k; const n = applyGrf(G).length; GRF = s; return n; }
+function dashGrad() {
+  const all = (DASH.grad || []).filter(r => blkOk(r[3]));
+  const G = all.filter(r => !DF.commodity || r[4] === DF.commodity);
+  const Gs = applyGrf(G);
+  const s = sumCells((b, c) => blkOk(b) && (!DF.commodity || c === DF.commodity));
+  if (!G.length) return '<div class="card">No graded PGs in this selection yet.</div>';
+  const withT = G.filter(r => r[5] !== ''), avgT = withT.reduce((a, r) => a + r[5], 0) / (withT.length || 1);
+  const cnt = g => G.filter(r => r[6] === g).length;
+  const near = withT.filter(r => nearMiss(r[5]));
+  const kp = [[fmt(G.length), 'PGs graded · ' + pct(G.length, s.pgs) + '% of ' + fmt(s.pgs)], [avgT.toFixed(1), 'average marks (out of 100)'],
+    [pct(cnt('A'), G.length) + '%', 'got grade A (' + fmt(cnt('A')) + ' PGs)'], [fmt(cnt('Fail')), 'PGs failed (' + pct(cnt('Fail'), G.length) + '%)'],
+    [fmt(near.length), 'just below a cut-off (within 3 marks of the next grade)']];
+  const kpis = '<div class="kpi-s">' + kp.map(k => '<div class="k"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>').join('') + '</div>';
+
+  // grades by area (district / block) – share graded and the grade mix
+  const gr = unitRows();
+  const grades = stack100(gr.rows.map(r => ({ label: r[0], parts: [r[1].gA || 0, r[1].gB || 0, r[1].gC || 0, r[1].gF || 0], note: pct(r[1].graded || 0, r[1].pgs || 0) + '% graded' })), ['A (70+)', 'B (60–69)', 'C (55–59)', 'Fail (<55)'], [GCOL.A, GCOL.B, GCOL.C, GCOL.Fail], { lw: 140, rw: 90 });
+  // grades by commodity (commodity filter not applied)
+  const byCom = stack100(COMM.map(cm => { const rr = all.filter(r => r[4] === cm[0]); const t = rr.filter(r => r[5] !== ''); return { label: cm[0], parts: ['A', 'B', 'C', 'Fail'].map(g => rr.filter(r => r[6] === g).length), note: rr.length ? 'avg ' + (t.reduce((a, r) => a + r[5], 0) / (t.length || 1)).toFixed(1) : '–' }; }),
+    ['A (70+)', 'B (60–69)', 'C (55–59)', 'Fail (<55)'], [GCOL.A, GCOL.B, GCOL.C, GCOL.Fail], { lw: 110, rw: 70 });
+  const comAvg = COMM.map(cm => { const t = all.filter(r => r[4] === cm[0] && r[5] !== ''); return [cm[0], t.length ? t.reduce((a, r) => a + r[5], 0) / t.length : null, t.length]; }).filter(x => x[1] !== null).sort((a, b) => a[1] - b[1]);
+
+  // distribution of marks in 5-mark bands, coloured by grade
+  const bins = []; for (let b = 0; b < 100; b += 5) bins.push(b);
+  const W = 560, H = 250, L = 40, R = 8, T = 14, Bm = 28, pw = W - L - R, ph = H - T - Bm, bw = pw / bins.length;
+  const hc = bins.map(b => withT.filter(r => r[5] >= b && (b === 95 ? r[5] <= 100 : r[5] < b + 5)).length);
+  const mx = niceMax(Math.max(...hc)), yv = v => T + ph - v / mx * ph;
+  let svg = '';
+  for (let i = 0; i <= 4; i++) { const v = mx * i / 4; svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yv(v) + '" y2="' + yv(v) + '" stroke="' + (i ? 'var(--grid)' : 'var(--axis)') + '"/><text x="' + (L - 6) + '" y="' + (yv(v) + 4) + '" text-anchor="end">' + fmt(v) + '</text>'; }
+  bins.forEach((b, i) => {
+    const g = b >= 70 ? 'A' : b >= 60 ? 'B' : b >= 55 ? 'C' : 'Fail', x = L + i * bw, h = hc[i] / mx * ph;
+    if (hc[i]) svg += '<rect class="mk" x="' + (x + 2) + '" y="' + (T + ph - h) + '" width="' + (bw - 4) + '" height="' + h + '" rx="3" fill="' + GCOL[g] + '"/>';
+    svg += '<rect class="hit" x="' + x + '" y="' + T + '" width="' + bw + '" height="' + ph + '"' + tipAttr(b + '–' + (b + 5) + ' marks\n' + fmt(hc[i]) + ' PGs (grade ' + g + ')') + '/>';
+    if (i % 2 === 0) svg += '<text x="' + x + '" y="' + (H - 8) + '" text-anchor="middle">' + b + '</text>';
+  });
+  svg += '<text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end">100</text>';
+  CUTS.forEach((c, ci) => { const x = L + c[0] / 5 * bw; svg += '<line x1="' + x + '" x2="' + x + '" y1="' + T + '" y2="' + (T + ph) + '" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="' + (x - 4) + '" y="' + (T + 8 + ci * 13) + '" text-anchor="end" style="fill:var(--ink);font-weight:600">' + c[1] + ' ≥ ' + c[0] + '</text>'; });
+  const distTable = xTable('Marks spread', ['Marks band', 'PGs', 'Grade'], bins.map((b, i) => [b + '–' + (b + 5), hc[i], b >= 70 ? 'A' : b >= 60 ? 'B' : b >= 55 ? 'C' : 'Fail']));
+  const dist = distTable + '<div class="legend">' + ['A', 'B', 'C', 'Fail'].map(g => '<span><i style="background:' + GCOL[g] + '"></i>' + g + '</span>').join('') + '<span class="muted">dashed lines = grade cut-offs</span></div><svg class="ch" viewBox="0 0 ' + W + ' ' + H + '">' + svg + '</svg>';
+
+  // unit × criterion heat grid
+  const lvl = unitLevel(), idx = { dpmu: 0, district: 1, block: 2 }[lvl];
+  const units = B.geo.filter(g => blkOk(g[2])).map(g => g[idx]).filter((v, i, a) => a.indexOf(v) === i);
+  const rows = units.map(un => {
+    const rr = Gs.filter(r => B.geo.find(g => g[2] === r[3])[idx] === un);
+    const withM = rr.filter(r => r[7].some(m => m !== null));
+    const crit = CRIT.map((_, i) => { const v = withM.map(r => r[7][i]).filter(m => m !== null && m <= CMAX[i]); return v.length ? v.reduce((a, b) => a + b, 0) / v.length / CMAX[i] * 100 : null; });
+    const t = rr.filter(r => r[5] !== '');
+    return { un: un, n: rr.length, nm: withM.length, avg: t.length ? t.reduce((a, r) => a + r[5], 0) / t.length : null, crit: crit };
+  }).filter(r => r.n);
+  const short = ['Meetings', 'Attendance', 'Sub-comm.', 'Records', 'Bus. plan', 'Loan repay.', 'Idle fund', 'Members active', 'Office', 'Training', 'Turnover'];
+  const grid = '<div class="tbl" style="margin-top:8px"><table class="heat"><tr><th>' + lvl.toUpperCase() + '</th><th class="n">Graded</th><th class="n">Avg marks</th>' + short.map((h, i) => '<th class="n"' + tipAttr(CRIT[i] + ' (out of ' + CMAX[i] + ')') + '>' + h + '</th>').join('') + '</tr>' +
+    rows.map(r => '<tr><td><b>' + esc(r.un) + '</b></td><td class="n">' + fmt(r.n) + '</td><td class="hc" style="' + heat(r.avg) + '">' + (r.avg === null ? '–' : r.avg.toFixed(0)) + '</td>' +
+      r.crit.map((v, i) => '<td class="hc" style="' + heat(v) + '"' + tipAttr(r.un + ' · ' + CRIT[i] + '\n' + (v === null ? 'no marks entered' : Math.round(v) + '% of full marks · ' + r.nm + ' PGs')) + '>' + (v === null ? '–' : Math.round(v) + '%') + '</td>').join('') + '</tr>').join('') + '</table></div>';
+  let worst = null; rows.forEach(r => r.crit.forEach((v, i) => { if (v !== null && r.nm >= 5 && (!worst || v < worst[2])) worst = [r.un, CRIT[i], v]; }));
+
+  // grading done per month
+  const mG = {}; G.forEach(r => { if (r[8]) mG[r[8]] = (mG[r[8]] || 0) + 1; });
+  const ml = monthRange([mG]);
+  const perMonth = ml.length ? colChart(ml, [{ name: 'PGs graded', color: 'var(--q3)', values: ml.map(k => mG[k] || 0) }], { h: 200, labelFmt: ymLabel, title: 'PGs graded per month' }) : '<p class="muted">No gradation dates entered.</p>';
+  const noDate = G.filter(r => !r[8]).length;
+
+  // follow-up list
+  let L2 = Gs;
+  L2 = L2.slice().sort((a, b) => (a[5] === '' ? 999 : a[5]) - (b[5] === '' ? 999 : b[5]));
+  const list = xTable('PGs to follow up', ['PG Unique ID', 'Producer Group', 'Block', 'Commodity', 'Marks', 'Grade', 'Short of next grade by', 'Weakest criteria'].concat(CRIT.map((cr, i) => cr + ' (/' + CMAX[i] + ')')), L2.map(r => { const nm = r[5] !== '' ? nearMiss(r[5]) : null; return [r[1], r[2], r[3], r[4], r[5], r[6], nm ? Math.round((nm[0] - r[5]) * 10) / 10 : '', r[7].some(m => m !== null) ? weakest(r[7], 3).join(', ') : ''].concat(r[7].map(m => m === null ? '' : m)); })) +
+    '<div class="tbl" style="margin-top:8px;max-height:480px"><table class="xskip"><tr><th></th><th>PG ID</th><th>Producer Group</th><th>Block</th><th>Commodity</th><th class="n">Marks</th><th>Grade</th><th>Weakest criteria</th></tr>' +
+    L2.slice(0, 300).map(r => { const nm = r[5] !== '' ? nearMiss(r[5]) : null; return '<tr class="click" onclick="openPG(\'' + r[0] + '\')"><td><button class="btn sec sm" title="Spider chart" onclick="event.stopPropagation();pgRadar(\'' + r[0] + '\')">🕸️</button></td><td>' + esc(r[1]) + '</td><td><b>' + esc(r[2]) + '</b></td><td>' + esc(r[3]) + '</td><td>' + esc(r[4]) + '</td><td class="n">' + (r[5] === '' ? '–' : r[5]) + '</td><td><span class="pill ' + (r[6] === 'Fail' ? 'bad' : r[6] === 'C' ? 'warn' : r[6] === 'A' ? 'ok' : 'info') + '">' + esc(r[6]) + '</span>' + (nm ? ' <span class="small muted">' + (nm[0] - r[5]).toFixed(1) + ' short of ' + nm[1] + '</span>' : '') + '</td><td class="small">' + (r[7].some(m => m !== null) ? weakest(r[7], 3).join(', ') : '<span class="muted">marks not entered</span>') + '</td></tr>'; }).join('') + '</table></div>' +
+    (L2.length > 300 ? '<p class="small muted">Showing the lowest 300 of ' + fmt(L2.length) + '.</p>' : '');
+
+  const grfBar = '<div class="card filters row" style="margin-top:-4px"><b class="small">Show:</b>' + GRF_OPTS.map(x => {
+      const n = applyGrfCount(G, x[0]);
+      return '<a class="pill ' + (GRF === x[0] ? 'ok' : '') + '" style="cursor:pointer;padding:5px 12px;font-size:12.5px' + (GRF === x[0] ? ';outline:2px solid #1f9d63' : '') + '" onclick="GRF=\'' + x[0] + '\';drawDash()">' + x[1] + ' (' + fmt(n) + ')</a>';
+    }).join('') + '<span class="small muted">Changes the spider charts, strengths &amp; gaps, the area grid and the follow-up list.</span></div>';
+  return grfBar + kpis + '<div class="grid2">' +
+    cardH('Grades by area', 'var(--q3)', grades + '<p class="small muted">' + fmt(s.gDue || 0) + ' PGs are due for their next gradation; ' + fmt(s.gNever || 0) + ' PGs formed over a year ago have never been graded.</p>', groupPicker()) +
+    cardH('Grades by commodity', 'var(--c-agri)', '<p class="small muted" style="margin:6px 0 0">The commodity filter above does not apply here.</p>' + byCom +
+      (comAvg.length > 1 ? insight('<b>' + comAvg[0][0] + '</b> PGs score lowest (average ' + comAvg[0][1].toFixed(1) + '); <b>' + comAvg[comAvg.length - 1][0] + '</b> PGs score highest (' + comAvg[comAvg.length - 1][1].toFixed(1) + ').') : '')) +
+    '</div>' +
+    '<div class="grid2">' +
+    cardH('How the marks are spread', 'var(--q3)', dist + insight('<b>' + fmt(near.length) + '</b> PGs are within 3 marks of the next grade, ' + fmt(near.filter(r => nearMiss(r[5])[1] === 'C').length) + ' of them just below the pass mark of 55. A little support could move them up.')) +
+    cardH('Gradation done per month', 'var(--q3)', perMonth + '<p class="small muted">' + (noDate ? fmt(noDate) + ' graded PGs have no gradation date and are not shown. ' : '') + fmt(s.gDue || 0) + ' PGs are due for their next gradation, and ' + fmt(s.gNever || 0) + ' formed over a year ago have never been graded.</p>') + '</div>' +
+    radarSection(G, Gs) +
+    cardH('Where each area is weak: average marks by criterion' + (GRF !== 'all' ? ' – ' + esc(grfLabel().replace(/^\w/, x => x.toLowerCase())) : ''), 'var(--q2)', '<p class="small muted" style="margin:6px 0 0">Share of the full marks for each criterion. Lighter = weaker. Use it to plan training area by area.</p>' + grid +
+      (worst ? insight('Weakest spot: <b>' + esc(worst[1]) + '</b> in <b>' + esc(worst[0]) + '</b> (' + Math.round(worst[2]) + '% of full marks).') : ''), groupPicker()) +
+    cardH('PGs to follow up: ' + esc(grfLabel()) + ' (' + fmt(Gs.length) + ')', 'var(--bad)', '<p class="small muted" style="margin:6px 0 0">Lowest marks first. Use "Show" at the top of this tab to pick which PGs. 🕸️ opens the PG\'s spider chart.</p>' + list);
+}
+
+/* ---------------- Needs attention ---------------- */
+let ATT = '';
+const ATT_TYPES = [
+  ['EC sanctioned, not yet received at CLF', '#c0262d', 'District → CLF delay'], ['WC sanctioned, not yet received at CLF', '#c0262d', 'District → CLF delay'],
+  ['EC at CLF, not released to PG', '#e8590c', 'money parked at CLF'], ['WC at CLF, not released to PG', '#e8590c', 'money parked at CLF'],
+  ['WC 2nd tranche pending', '#f59e0b', 'days since 1st tranche'], ['WC received but activity not started', '#9c27b0', 'days since WC'],
+  ['Activity started but no BOR', '#5b4bdb', 'books not kept'], ['Gradation due again', '#0fa3a3', 'days overdue'],
+  ['Not graded, formed over a year ago', '#2563eb', 'days since formation'], ['Inactive PG', '#64748b', '']
+];
+function dashAttn() {
+  const list = DASH.attention.filter(a => blkOk(a[3]) && (!DF.commodity || a[4] === DF.commodity));
+  const cnt = {}; list.forEach(a => cnt[a[5]] = (cnt[a[5]] || 0) + 1);
+  if (!ATT || !cnt[ATT]) ATT = (ATT_TYPES.find(t => cnt[t[0]]) || [''])[0];
+  const cards = ATT_TYPES.map(t => '<div class="acard' + (ATT === t[0] ? ' on' : '') + '" style="--c:' + t[1] + '" onclick="ATT=\'' + t[0].replace(/'/g, "\\'") + '\';drawDash()"><b>' + fmt(cnt[t[0]] || 0) + '</b><div>' + esc(t[0]) + '</div><small>' + esc(t[2]) + '</small></div>').join('');
+  const sel = list.filter(a => a[5] === ATT).sort((a, b) => (+b[6] || 0) - (+a[6] || 0));
+  const show = sel.slice(0, 300);
+  const hasAmt = sel.some(a => a[7]);
+  const t = sel.length ? xTable(ATT, ['PG Unique ID', 'Producer Group', 'Block', 'Commodity', 'Days', 'Amount pending (Rs)'], sel.map(a => [a[1], a[2], a[3], a[4], a[6], a[7]])) + '<div class="tbl"><table class="xskip"><tr><th>PG ID</th><th>Producer Group</th><th>Block</th><th>Commodity</th><th class="n">Days</th>' + (hasAmt ? '<th class="n">Amount pending</th>' : '') + '</tr>' +
+    show.map(a => '<tr class="click" onclick="openPG(\'' + a[0] + '\')"><td>' + esc(a[1]) + '</td><td><b>' + esc(a[2]) + '</b></td><td>' + esc(a[3]) + '</td><td>' + esc(a[4]) + '</td><td class="n">' + (a[6] === '' ? '–' : '<span class="pill ' + (+a[6] > 90 ? 'bad' : +a[6] > 30 ? 'warn' : 'ok') + '">' + fmt(a[6]) + '</span>') + '</td>' + (hasAmt ? '<td class="n">' + (a[7] ? rs(a[7]) : '') + '</td>' : '') + '</tr>').join('') + '</table></div>' +
+    (sel.length > show.length ? '<p class="small muted">Showing the 300 longest-waiting of ' + fmt(sel.length) + '. Narrow the filters above to see the rest.</p>' : '') : '<p class="muted">Nothing here. 🎉</p>';
+  return '<p class="small muted" style="margin-top:0">PGs that need a follow-up, worked out from the dates and answers entered. Click a box to see the PGs, and a PG to open it.</p><div class="acards">' + cards + '</div>' +
+    cardH(esc(ATT || 'Nothing to follow up'), (ATT_TYPES.find(x => x[0] === ATT) || [0, '#1f9d63'])[1], '<div style="margin-top:8px">' + t + '</div>');
+}
+
+
+/* ======================= DISTRICT & BLOCK RANKING (on every dashboard tab) ======================= */
+const RK = {}; // chosen measure per tab
+function monthsBack(n) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (n - 1)); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+function sumSince(obj, n) { const from = monthsBack(n); return Object.keys(obj || {}).reduce((a, k) => a + (k >= from ? obj[k] : 0), 0); }
+function avgDays(s, k) { const d = s['d_' + k]; return d && d[0] >= 3 ? d[1] / d[0] : null; }
+const pc = (a, b) => b ? a / b * 100 : null;
+const SCORE_IND = [
+  ['BDP approved', s => pc(s.bpA, s.pgs)], ['EC to PG', s => pc(s.ecR, s.pgs)], ['WC to PG', s => pc(s.wcR, s.pgs)], ['Money released', s => s.amtS ? s.amtR / s.amtS * 100 : null],
+  ['Activity started', s => pc(s.act, s.pgs)], ['BOR installed', s => pc(s.bor, s.pgs)], ['CSP selected', s => pc(s.csp, s.pgs)], ['QR installed', s => pc(s.qrI, s.pgs)],
+  ['Dual authentication', s => pc(s.dual, s.pgs)], ['Graded', s => pc(s.graded, s.pgs)]
+];
+function overallScore(s) { if (!s.pgs) return null; const v = SCORE_IND.map(i => i[1](s)).filter(x => x !== null && !isNaN(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+/** everything a ranking measure may need, for each district or block in the current filters */
+function rankUnits(level) {
+  const idx = level === 'district' ? 1 : 2;
+  const names = B.geo.filter(g => blkOk(g[2])).map(g => g[idx]).filter((v, i, a) => a.indexOf(v) === i);
+  return names.map(un => {
+    const blocks = B.geo.filter(g => blkOk(g[2]) && g[idx] === un).map(g => g[2]);
+    const inU = b => blocks.indexOf(b) >= 0, com = c => !DF.commodity || c === DF.commodity;
+    const s = sumCells((b, c) => inU(b) && com(c));
+    const tgt = blocks.reduce((a, b) => a + (DASH.targets[b] || [0, 0, 0]).reduce((x, y) => x + y, 0), 0);
+    const all = sumCells(b => inU(b));
+    const grad = (DASH.grad || []).filter(r => inU(r[3]) && com(r[4]));
+    const att = (DASH.attention || []).filter(a => inU(a[3]) && com(a[4]));
+    return { name: un, s: s, pgsAll: all.pgs || 0, tgt: tgt, grad: grad, att: att };
+  });
+}
+const pctF = v => Math.round(v) + '%', daysF = v => Math.round(v) + ' days', numF = v => fmt(Math.round(v)), rsF = v => rs(v), mkF = v => v.toFixed(1);
+const gAvg = u => { const t = u.grad.filter(r => r[5] !== ''); return t.length >= 3 ? t.reduce((a, r) => a + r[5], 0) / t.length : null; };
+const gShare = (u, g) => u.grad.length >= 3 ? u.grad.filter(r => r[6] === g).length / u.grad.length * 100 : null;
+const attPer100 = (u, type) => u.s.pgs ? u.att.filter(a => !type || a[5] === type).length / u.s.pgs * 100 : null;
+const RANK_METRICS = {
+  overview: [
+    { k: 'overall', l: 'Overall progress score', f: u => overallScore(u.s), fmt: pctF, d: 'average of 10 steps: BDP, EC, WC, money released, activity, BOR, CSP, QR, dual authentication, grading' },
+    { k: 'moneyPct', l: 'Money released to PGs (%)', f: u => u.s.amtS ? u.s.amtR / u.s.amtS * 100 : null, fmt: pctF, d: 'released ÷ total amount' },
+    { k: 'money', l: 'Money released to PGs (₹)', f: u => u.s.amtR || 0, fmt: rsF },
+    { k: 'pgs', l: 'Number of PGs', f: u => u.s.pgs || 0, fmt: numF },
+    { k: 'members', l: 'PG members (households)', f: u => u.s.members || 0, fmt: numF },
+    { k: 'active', l: 'Active PGs (%)', f: u => pc(u.s.active, u.s.pgs), fmt: pctF }
+  ],
+  trends: [
+    { k: 'r3', l: 'Money released – last 3 months', f: u => sumSince(u.s.mEc, 3) + sumSince(u.s.mWc, 3), fmt: rsF },
+    { k: 'r12', l: 'Money released – last 12 months', f: u => sumSince(u.s.mEc, 12) + sumSince(u.s.mWc, 12), fmt: rsF }
+  ],
+  speed: [
+    { k: 'ecRel', l: 'EC: CLF → PG (fastest first)', f: u => avgDays(u.s, 'ecRel'), fmt: daysF, low: 1, d: 'average days; needs at least 3 PGs with both dates' },
+    { k: 'wcRel', l: 'WC: CLF → PG (fastest first)', f: u => avgDays(u.s, 'wcRel'), fmt: daysF, low: 1 },
+    { k: 'ecSan', l: 'EC: sanction order → CLF (fastest first)', f: u => avgDays(u.s, 'ecSan'), fmt: daysF, low: 1 },
+    { k: 'wcSan', l: 'WC: sanction order → CLF (fastest first)', f: u => avgDays(u.s, 'wcSan'), fmt: daysF, low: 1 },
+    { k: 'wcT2', l: 'WC: 1st → 2nd tranche (fastest first)', f: u => avgDays(u.s, 'wcT2'), fmt: daysF, low: 1 },
+    { k: 'park', l: 'Money parked at CLF over 90 days (fewest first)', f: u => u.s.pgs ? ((u.s.park_ec || [0, 0, 0])[2] + (u.s.park_wc || [0, 0, 0])[2]) : null, fmt: v => fmt(v) + ' PGs', low: 1 },
+    { k: 't2amt', l: '2nd tranche still to release (least first)', f: u => u.s.pgs ? (u.s.t2amt || 0) : null, fmt: rsF, low: 1 }
+  ],
+  score: [{ k: 'overall', l: 'Overall (average of all steps)', f: u => overallScore(u.s), fmt: pctF }].concat(SCORE_IND.map(i => ({ k: i[0], l: i[0], f: u => i[1](u.s), fmt: pctF }))),
+  mix: [
+    { k: 'graded', l: 'PGs graded (%)', f: u => pc(u.s.graded, u.s.pgs), fmt: pctF },
+    { k: 'crit', l: 'Average gradation criteria score', f: u => u.s.gn >= 3 ? CRIT.reduce((a, _, i) => a + u.s.gs[i] / u.s.gn / CMAX[i] * 100, 0) / CRIT.length : null, fmt: pctF, d: 'average share of full marks over the 11 criteria' },
+    { k: 'gDue', l: 'Gradation overdue (fewest first)', f: u => u.s.pgs ? (u.s.gDue || 0) + (u.s.gNever || 0) : null, fmt: v => fmt(v) + ' PGs', low: 1, d: 'due again + never graded after a year' }
+  ],
+  grad: [
+    { k: 'avg', l: 'Average marks', f: gAvg, fmt: mkF, d: 'needs at least 3 graded PGs' },
+    { k: 'A', l: 'Share of grade A', f: u => gShare(u, 'A'), fmt: pctF },
+    { k: 'Fail', l: 'Share failed (fewest first)', f: u => gShare(u, 'Fail'), fmt: pctF, low: 1 },
+    { k: 'graded', l: 'PGs graded (%)', f: u => pc(u.s.graded, u.s.pgs), fmt: pctF }
+  ].concat(CRIT.map((cr, i) => ({ k: 'c' + i, l: 'Criterion: ' + cr, f: u => { const v = u.grad.map(r => r[7][i]).filter(m => m !== null && m <= CMAX[i]); return v.length >= 3 ? v.reduce((a, b) => a + b, 0) / v.length / CMAX[i] * 100 : null; }, fmt: pctF }))),
+  attn: [{ k: 'all', l: 'All follow-ups per 100 PGs (fewest first)', f: u => attPer100(u), fmt: v => v.toFixed(0), low: 1, d: 'items in Needs attention per 100 PGs, so big and small areas compare fairly' }]
+    .concat(ATT_TYPES.map(t => ({ k: t[0], l: t[0] + ' – per 100 PGs (fewest first)', f: u => attPer100(u, t[0]), fmt: v => v.toFixed(1), low: 1 })))
+};
+function rankOf(units, m) {
+  const ok = [], none = [];
+  units.forEach(u => { const v = m.f(u); (v === null || v === undefined || isNaN(v) ? none : ok).push({ name: u.name, v: v, pgs: u.s.pgs || 0 }); });
+  ok.sort((a, b) => m.low ? a.v - b.v : b.v - a.v);
+  ok.forEach((r, i) => { r.rank = i && Math.abs(r.v - ok[i - 1].v) < 1e-9 ? ok[i - 1].rank : i + 1; });
+  return { ok: ok, none: none };
+}
+function rankList(title, res, m) {
+  const n = res.ok.length, max = Math.max(...res.ok.map(r => Math.abs(r.v)), 0) || 1, medal = ['🥇', '🥈', '🥉'];
+  const rows = res.ok.map((r, i) => {
+    const bottom = n >= 6 && i >= n - 3;
+    return '<div style="display:grid;grid-template-columns:44px minmax(90px,150px) 1fr 92px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)"' + tipAttr(r.name + '\nRank ' + r.rank + ' of ' + n + '\n' + m.l + ': ' + m.fmt(r.v) + '\nPGs: ' + fmt(r.pgs)) + '>' +
+      '<div style="text-align:center;font-weight:800;font-size:' + (r.rank <= 3 ? '18px' : '13px') + ';color:' + (bottom ? '#c2410c' : '#14543a') + '">' + (r.rank <= 3 ? medal[r.rank - 1] : '#' + r.rank) + '</div>' +
+      '<div style="font-weight:600' + (bottom ? ';color:#c2410c' : '') + '">' + esc(r.name) + '</div>' +
+      '<div class="bar" style="height:12px"><i style="width:' + Math.max(2, Math.abs(r.v) / max * 100) + '%;background:' + (bottom ? '#f47230' : 'var(--q3)') + '"></i></div>' +
+      '<div class="n small" style="font-weight:700">' + m.fmt(r.v) + '</div></div>';
+  }).join('');
+  return '<div><div style="font-weight:700;margin:4px 0 6px;color:#14543a">' + title + ' <span class="small muted">(' + n + ' ranked)</span></div>' +
+    (n ? rows : '<p class="muted small">Not enough data to rank.</p>') +
+    (res.none.length ? '<p class="small muted" style="margin:6px 0 0">Not ranked (no data yet): ' + res.none.map(r => esc(r.name)).join(', ') + '</p>' : '') +
+    xTable(title, ['Rank', title.replace(' ranking', ''), m.l, 'PGs'], res.ok.map(r => [r.rank, r.name, Math.round(r.v * 100) / 100, r.pgs]).concat(res.none.map(r => ['', r.name, 'no data', r.pgs]))) + '</div>';
+}
+function rankSection(tab) {
+  const M = RANK_METRICS[tab]; if (!M) return '';
+  if (B.user.role === 'BLOCK') return '';
+  const m = M.find(x => x.k === RK[tab]) || M[0];
+  const dist = rankUnits('district'), blk = rankUnits('block');
+  const showDist = dist.length > 1, rd = rankOf(dist, m), rb = rankOf(blk, m);
+  const sel = '<select onchange="RK[\'' + tab + '\']=this.value;drawDash()" style="max-width:380px">' + M.map(x => '<option value="' + esc(x.k) + '"' + (x.k === m.k ? ' selected' : '') + '>' + esc(x.l) + '</option>').join('') + '</select>';
+  const best = rb.ok[0], worst = rb.ok.length > 1 ? rb.ok[rb.ok.length - 1] : null;
+  const note = '<p class="small muted" style="margin:6px 0 10px">' + (m.d ? esc(m.d) + '. ' : '') + (m.low ? 'Lower is better. ' : 'Higher is better. ') + 'Follows the filters at the top' + (DF.commodity ? ' (' + esc(DF.commodity) + ' only)' : '') + '. The 3 lowest are marked in orange. Hover a row for details.</p>';
+  return cardH('🏆 District and block ranking', '#f59e0b', note +
+    '<div class="' + (showDist ? 'grid2' : '') + '" style="gap:24px">' + (showDist ? rankList('District ranking', rd, m) : '') + rankList('Block ranking', rb, m) + '</div>' +
+    (best && worst ? insight('Best block: <b>' + esc(best.name) + '</b> (' + m.fmt(best.v) + '). Most in need of support: <b>' + esc(worst.name) + '</b> (' + m.fmt(worst.v) + ').' + (showDist && rd.ok.length > 1 ? ' Best district: <b>' + esc(rd.ok[0].name) + '</b>; last: <b>' + esc(rd.ok[rd.ok.length - 1].name) + '</b>.' : '')) : ''), '<span class="row small">Rank by ' + sel + '</span>');
+}
+
+/* ======================= EXCEL DOWNLOADS (real .xlsx, built in the browser) ======================= */
+const XL = (function () {
+  const enc = new TextEncoder();
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zip(files) { // store-only zip
+    const parts = [], cen = []; let off = 0;
+    files.forEach(f => {
+      const name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+      parts.push(new Uint8Array(h.buffer), name, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+      cen.push(new Uint8Array(c.buffer), name);
+      off += 30 + name.length + data.length;
+    });
+    const cl = cen.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  const x = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const col = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  // cell: string | number | {v, pct:true} | {v, bold:true} ; style ids: 1 bold, 2 percent, 3 title
+  function sheetXml(rows, opt) {
+    const widths = [];
+    const body = rows.map((r, ri) => '<row r="' + (ri + 1) + '">' + r.map((c, ci) => {
+      if (c === null || c === undefined || c === '') return '';
+      const ref = col(ci) + (ri + 1); let v = c, st = 0;
+      if (typeof c === 'object') { v = c.v; st = c.pct ? 2 : c.title ? 3 : c.bold ? 1 : 0; }
+      if (ri === (opt.headerRow || 0) && opt.header !== false && typeof c !== 'object') st = 1;
+      widths[ci] = Math.max(widths[ci] || 6, Math.min(60, String(c && c.pct ? '100%' : v).length + 2));
+      return typeof v === 'number' && isFinite(v) ? '<c r="' + ref + '"' + (st ? ' s="' + st + '"' : '') + '><v>' + v + '</v></c>'
+        : '<c r="' + ref + '" t="inlineStr"' + (st ? ' s="' + st + '"' : '') + '><is><t xml:space="preserve">' + x(v) + '</t></is></c>';
+    }).join('') + '</row>').join('');
+    const cols = widths.length ? '<cols>' + widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (w || 8) + '" customWidth="1"/>').join('') + '</cols>' : '';
+    const fr = opt.header !== false ? (opt.headerRow || 0) + 1 : 0;
+    const pane = fr ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="' + fr + '" topLeftCell="A' + (fr + 1) + '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' : '';
+    return '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + pane + cols + '<sheetData>' + body + '</sheetData></worksheet>';
+  }
+  function cleanName(n, used) {
+    let s = String(n || 'Sheet').replace(/[\[\]\*\?\/\\:]/g, ' ').replace(/[^\x20-\x7Eऀ-ॿ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 31) || 'Sheet';
+    let k = s, i = 2; while (used[k.toLowerCase()]) { k = s.slice(0, 28) + ' ' + i++; } used[k.toLowerCase()] = 1; return k;
+  }
+  function build(sheets) {
+    const used = {}; sheets = sheets.filter(s => s.rows && s.rows.length).map(s => Object.assign({}, s, { name: cleanName(s.name, used) }));
+    if (!sheets.length) sheets = [{ name: 'Sheet1', rows: [['No data']] }];
+    const f = [
+      { name: '[Content_Types].xml', data: '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((s, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>' },
+      { name: '_rels/.rels', data: '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', data: '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => '<sheet name="' + x(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>' },
+      { name: 'xl/_rels/workbook.xml.rels', data: '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: 'xl/styles.xml', data: '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="13"/><color rgb="FF17724A"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9F2E3"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' }
+    ].concat(sheets.map((s, i) => ({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: sheetXml(s.rows, s) })));
+    return zip(f);
+  }
+  function save(sheets, fileName) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(build(sheets));
+    a.download = String(fileName).replace(/[^\p{L}\p{N}\-_.() ]+/gu, ' ').trim().replace(/\s+/g, '_').slice(0, 120) + '.xlsx';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  return { build: build, save: save };
+})();
+
+/* hidden data table that travels with a chart: becomes the Excel sheet */
+function xTable(name, head, rows) {
+  return '<table class="xonly" data-name="' + esc(name || '') + '"><tr>' + head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr>' +
+    rows.map(r => '<tr>' + r.map(v => '<td data-raw="' + esc(v === null || v === undefined ? '' : typeof v === 'number' ? String(Math.round(v * 100) / 100) : v) + '"></td>').join('') + '</tr>').join('') + '</table>';
+}
+function parseShown(t) {
+  t = String(t).replace(/\s+/g, ' ').trim();
+  if (t === '' || t === '–' || t === '-') return '';
+  let m;
+  if (/^-?\d{1,3}(,\d{2,3})*(\.\d+)?$/.test(t) || /^-?\d+(\.\d+)?$/.test(t)) return +t.replace(/,/g, '');
+  if ((m = t.match(/^(-?\d+(\.\d+)?)%$/))) return { v: +m[1] / 100, pct: true };
+  if ((m = t.match(/^(\d+) (d|days?)$/))) return +m[1];
+  return t;
+}
+function tableRows(tb) {
+  const raw = tb.classList.contains('xonly');
+  return Array.from(tb.rows).map(tr => Array.from(tr.cells).map(td => {
+    if (raw && td.hasAttribute('data-raw')) { const v = td.getAttribute('data-raw'); return v.trim() !== '' && !isNaN(v) && !/^0\d/.test(v) && v.replace(/\D/g, '').length < 11 ? +v : v; }
+    const inp = td.querySelector('input,select'); if (inp) return parseShown(inp.value);
+    if (td.tagName === 'TH') return td.textContent.replace(/[▲▼]/g, '').replace(/\s+/g, ' ').trim();
+    const btn = td.querySelectorAll('button'); if (btn.length && td.textContent.trim() === Array.from(btn).map(b => b.textContent).join('').trim()) return '';
+    return parseShown(td.innerText || td.textContent);
+  }));
+}
+function pipeRows(p) { // label | bar | value  →  label, value 1, value 2
+  const k = Array.from(p.children), out = [['Item', 'Value', 'Share']];
+  for (let i = 0; i + 2 < k.length; i += 3) { const v = (k[i + 2].innerText || '').split('·').map(s => parseShown(s.trim())); out.push([k[i].innerText.trim(), v[0] === undefined ? '' : v[0], v[1] === undefined ? '' : v[1]]); }
+  return out.length > 1 ? out : [];
+}
+function cardTitle(card) { const h = card.querySelector('h3,h2'), t = card.querySelector('table[data-name]'), pg = document.querySelector('#main h2'); return h ? h.textContent.replace(/⬇️ Excel.*$/g, '').replace(/[🕸️💡]/g, '').replace(/\s+/g, ' ').trim() : (t && t.getAttribute('data-name')) || (pg ? pg.textContent.replace(/⬇️ Excel.*$/g, '').trim() : 'Data'); }
+function filterText() {
+  const f = [];
+  if (VIEW === 'dash') { if (DF.dpmu) f.push(DF.dpmu); if (DF.district) f.push(DF.district); if (DF.block) f.push(DF.block); if (DF.commodity) f.push(DF.commodity); if (DTAB === 'grad' && typeof GRF !== 'undefined' && GRF !== 'all') f.push(grfLabel()); }
+  if (VIEW === 'register') { ['dpmu', 'district', 'block', 'commodity', 'status'].forEach(k => RF[k] && f.push(RF[k])); [['ec', EC_OPTS], ['wc', WC_OPTS], ['vgf', VGF_OPTS]].forEach(x => RF[x[0]] && f.push(x[1].find(o => o[0] === RF[x[0]])[1])); if (RF.q) f.push('search "' + RF.q + '"'); }
+  if (VIEW === 'clf') ['dpmu', 'district', 'block'].forEach(k => CF[k] && f.push(CF[k]));
+  const scope = B.user.role === 'BLOCK' ? B.user.block + ' block' : B.user.role === 'DISTRICT' ? B.user.district : B.user.role === 'DPMU' ? B.user.dpmu : 'All Tripura';
+  return { scope: scope, filters: f.join(', ') || 'none' };
+}
+/** one card -> one sheet (every table in it, one under the other) */
+function cardSheet(card) {
+  const title = cardTitle(card), rows = [];
+  let tables = Array.from(card.querySelectorAll('table')).filter(t => !t.classList.contains('xskip') && !t.closest('.xskipwrap'));
+  const blocks = tables.map(t => ({ name: t.getAttribute('data-name') || '', rows: tableRows(t) }));
+  if (!blocks.length) card.querySelectorAll('.pipe').forEach(p => blocks.push({ name: (p.previousElementSibling && /H3/.test(p.previousElementSibling.tagName) ? p.previousElementSibling.textContent.trim() : ''), rows: pipeRows(p) }));
+  if (!blocks.length) card.querySelectorAll('.kpi-s .k').forEach((k, i) => { if (!i) blocks.push({ name: '', rows: [['Figure', 'Value']] }); blocks[0].rows.push([k.querySelector('span').innerText.replace(/\s+/g, ' ').trim(), parseShown(k.querySelector('b').innerText)]); });
+  const multi = blocks.length > 1;
+  blocks.forEach((b, i) => { if (!b.rows.length) return; if (multi) { if (rows.length) rows.push([]); rows.push([{ v: b.name || ('Table ' + (i + 1)), title: true }]); } rows.push.apply(rows, b.rows.map((r, j) => j === 0 && multi ? r.map(c => ({ v: c, bold: true })) : r)); });
+  return { name: title, rows: rows, header: !multi };
+}
+function aboutSheet(what) {
+  const f = filterText();
+  return { name: 'About', header: false, rows: [[{ v: 'TRESP PG Database', title: true }], ['Downloaded', new Date().toLocaleString('en-IN')], ['By', B.user.name + ' (' + B.user.userId + ')'], ['Area', f.scope], ['Filters', f.filters], ['Contents', what], [], ['Data as entered in the app at the time of download.']] };
+}
+function downloadCard(btn) {
+  const card = btn.closest('.card, .box'); const sh = cardSheet(card);
+  if (!sh.rows.length) return toast('Nothing to download in this section.');
+  XL.save([sh, aboutSheet(sh.name)], sh.name + '_' + new Date().toISOString().slice(0, 10));
+  toast('Downloaded ' + sh.name);
+}
+function downloadAll(label) {
+  const sheets = [];
+  const tiles = document.querySelectorAll('#main .tiles .tile');
+  if (tiles.length) sheets.push({ name: 'Headline numbers', rows: [['Figure', 'Value', 'Detail']].concat(Array.from(tiles).map(t => [t.querySelector('.l').innerText, t.querySelector('.v').innerText, t.querySelector('.s') ? t.querySelector('.s').innerText : ''])) });
+  const k = document.querySelectorAll('#main > .kpi-s .k');
+  if (k.length) sheets.push({ name: 'Key figures', rows: [['Figure', 'Value']].concat(Array.from(k).map(x => [x.querySelector('span').innerText.replace(/\s+/g, ' '), parseShown(x.querySelector('b').innerText)])) });
+  document.querySelectorAll('#main .card').forEach(c => { if (c.classList.contains('filters')) return; const s = cardSheet(c); if (s.rows.length) sheets.push(s); });
+  document.querySelectorAll('#main table').forEach(t => { if (t.closest('.card') || t.classList.contains('xskip')) return; const r = tableRows(t); if (r.length > 1) sheets.push({ name: t.getAttribute('data-name') || label, rows: r }); });
+  if (!sheets.length) return toast('Nothing to download here.');
+  XL.save([aboutSheet(label)].concat(sheets), label + '_' + new Date().toISOString().slice(0, 10));
+  toast('Downloaded ' + sheets.length + (sheets.length === 1 ? ' sheet' : ' sheets'));
+}
+function downloadPG() {
+  collect && document.getElementById('pgForm') && collect();
+  const r = CUR, rows = [['Section', 'Field', 'Value']];
+  B.sections.forEach(s => B.fields.filter(f => f.s === s[0]).forEach(f => {
+    let v = r[f.k] === undefined || r[f.k] === null ? '' : r[f.k];
+    if (f.t === 'date') v = dmy(v); else if (v !== '' && !isNaN(v) && String(v).replace(/\D/g, '').length < 11 && f.t !== 'acct' && f.t !== 'phone' && f.t !== 'pgid') v = +v;
+    rows.push([s[1], f.h.replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim(), v]);
+  }));
+  if (r.importNotes) String(r.importNotes).split(' | ').forEach(n => rows.push(['Data to check', '', n]));
+  const sheets = [{ name: 'PG details', rows: rows }];
+  if (r.history && r.history.length) sheets.push({ name: 'Recent changes', rows: [['When', 'By', 'Action', 'Details']].concat(r.history) });
+  XL.save(sheets.concat([aboutSheet('PG ' + (r.pgId || 'new'))]), (r.pgId || 'New_PG') + '_' + (r.pgName || ''));
+  toast('Downloaded ' + (r.pgName || 'PG'));
+}
+/** puts an "⬇️ Excel" button on every section that has data; runs after every screen change */
+function addXButtons() {
+  const h2 = document.querySelector('#main h2');
+  if (h2 && !document.querySelector('#main .xbtn-page') && document.querySelector('#main table, #main .tiles, #main .kpi-s, #pgForm')) {
+    const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'btn sm xbtn xbtn-page';
+    const isPG = !!document.getElementById('pgForm');
+    pb.textContent = VIEW === 'dash' ? '⬇️ Excel – whole tab' : isPG ? '⬇️ Excel – this PG' : '⬇️ Excel – whole page';
+    pb.onclick = () => { if (isPG) return downloadPG(); if (VIEW === 'dash') return downloadAll('Dashboard – ' + (DTABS.find(t => t[0] === DTAB) || ['', ''])[1].replace(/^\S+\s/, '')); downloadAll(h2.textContent.trim()); };
+    h2.insertAdjacentElement('afterend', pb);
+  }
+  document.querySelectorAll('#main .card, #modalBox').forEach(card => {
+    if (card.classList.contains('filters') || card.querySelector(':scope > .xbtn, :scope .xbtn-slot > .xbtn, :scope h3 > .xbtn, :scope h2 > .xbtn')) return;
+    if (!card.querySelector('table, .pipe, .kpi-s')) return;
+    const h = card.querySelector('h3, h2'); if (!h) return;
+    const b = document.createElement('button');
+    b.className = 'btn sec sm xbtn'; b.type = 'button'; b.textContent = '⬇️ Excel'; b.title = 'Download this section as Excel';
+    b.onclick = e => { e.stopPropagation(); downloadCard(b); };
+    h.appendChild(b);
+  });
+}
+(function watch() {
+  const run = () => { clearTimeout(watch._t); watch._t = setTimeout(addXButtons, 30); };
+  new MutationObserver(run).observe(document.getElementById('main'), { childList: true, subtree: true });
+  new MutationObserver(run).observe(document.getElementById('modalBox'), { childList: true });
+})();
+
+/* ======================= REGISTER ======================= */
+const RF = { dpmu: '', district: '', block: '', commodity: '', q: '', status: '', flag: '', ec: '', wc: '', vgf: '', page: 0, sort: 1, dir: 1 };
+const EC_OPTS = [['', 'EC: any status'], ['notgiven', 'EC not given to PG (all reasons)'], ['Not sanctioned', 'EC not sanctioned'], ['Sanctioned, not yet at CLF', 'EC sanctioned, not yet at CLF'], ['At CLF, not given to PG', 'EC at CLF, not given to PG'], ['Given to PG', 'EC given to PG']];
+const WC_OPTS = [['', 'WC: any status'], ['notgiven', 'WC not given to PG (all reasons)'], ['Not sanctioned', 'WC not sanctioned'], ['Sanctioned, not yet at CLF', 'WC sanctioned, not yet at CLF'], ['At CLF, not given to PG', 'WC at CLF, not given to PG'], ['given', 'WC given to PG (any)'], ['Given to PG, 2nd tranche pending', 'WC given, 2nd tranche pending'], ['Given to PG', 'WC given, nothing pending']];
+const VGF_OPTS = [['', 'VGF: any status'], ['Not sanctioned', 'VGF not sanctioned'], ['sanctioned', 'VGF sanctioned (any)'], ['Sanctioned, not yet received by PG', 'VGF sanctioned, not yet with PG'], ['Received by PG', 'VGF received by PG']];
+function stageOk(v, f) { return !f || (f === 'notgiven' ? v.indexOf('Given to PG') !== 0 : f === 'given' ? v.indexOf('Given to PG') === 0 : f === 'sanctioned' ? v !== 'Not sanctioned' : v === f); }
+// list columns: 0 recId,1 pgId,2 name,3 dpmu,4 district,5 block,6 clf,7 vc,8 commodity,9 status,10 complete%,11 notes,12 unlocked,13 updated,14 wcReleased,15 grade
+function viewRegister(refresh) {
+  if (PGS && !refresh) return drawRegister();
+  $('main').innerHTML = '<h2>PG Register</h2><div class="muted">Loading…</div>';
+  call('listPGs', TOKEN).then(l => { PGS = l; drawRegister(); });
+}
+function drawRegister() {
+  const q = RF.q.toLowerCase();
+  let rows = PGS.filter(r => (!RF.dpmu || r[3] === RF.dpmu) && (!RF.district || r[4] === RF.district) && (!RF.block || r[5] === RF.block) && (!RF.commodity || r[8] === RF.commodity) &&
+    (!RF.status || r[9] === RF.status) && stageOk(r[16] || '', RF.ec) && stageOk(r[17] || '', RF.wc) && stageOk(r[18] || '', RF.vgf) && (!RF.flag || (RF.flag === 'notes' ? r[11] : RF.flag === 'open' ? r[12] : RF.flag === 'incomplete' ? r[10] < 100 : true)) &&
+    (!q || (r[1] + ' ' + r[2] + ' ' + r[6] + ' ' + r[7]).toLowerCase().indexOf(q) >= 0));
+  rows.sort((a, b) => (typeof a[RF.sort] === 'number' ? a[RF.sort] - b[RF.sort] : String(a[RF.sort]).localeCompare(String(b[RF.sort]))) * RF.dir);
+  const per = 50, pages = Math.max(1, Math.ceil(rows.length / per)); if (RF.page >= pages) RF.page = 0;
+  const pr = rows.slice(RF.page * per, RF.page * per + per);
+  const th = (l, i, cls) => '<th class="sort ' + (cls || '') + '" onclick="RF.dir=(RF.sort==' + i + '?-RF.dir:1);RF.sort=' + i + ';drawRegister()">' + l + (RF.sort === i ? (RF.dir > 0 ? ' ▲' : ' ▼') : '') + '</th>';
+  $('main').innerHTML = '<div class="row" style="justify-content:space-between"><h2>PG Register</h2><div class="row">' +
+    (isEntry() ? '<button class="btn" onclick="go(\'new\')">➕ Add new PG</button>' : '') + '<button class="btn sec" onclick="viewRegister(true)">↻</button></div></div>' +
+    '<div class="card filters row" id="rfil"><input id="rq" placeholder="Search PG name, ID, CLF, VC…" value="' + esc(RF.q) + '" style="flex:1;min-width:200px">' +
+    geoFilters('rfil', RF, true, () => { RF.page = 0; drawRegister(); }) +
+    '<select onchange="RF.status=this.value;RF.page=0;drawRegister()"><option value="">Any status</option>' + ['Active', 'Inactive'].map(s => '<option' + (RF.status === s ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
+    [['ec', EC_OPTS], ['wc', WC_OPTS], ['vgf', VGF_OPTS]].map(x => '<select style="' + (RF[x[0]] ? 'border-color:#1f9d63;background:#effaf3;font-weight:600' : '') + '" onchange="RF.' + x[0] + '=this.value;RF.page=0;drawRegister()">' + x[1].map(o => '<option value="' + esc(o[0]) + '"' + (RF[x[0]] === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>').join('') +
+    '<select onchange="RF.flag=this.value;RF.page=0;drawRegister()">' + [['', 'All PGs'], ['incomplete', 'Incomplete'], ['notes', 'Data to check'], ['open', 'Open for editing']].map(o => '<option value="' + o[0] + '"' + (RF.flag === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>' +
+    '<div class="small muted" style="margin-bottom:6px">' + fmt(rows.length) + ' PGs</div>' +
+    xTable('PG Register', ['PG Unique ID', 'Producer Group', 'DPMU', 'District', 'Block', 'CLF', 'VC', 'Commodity', 'Status', 'PG members',
+      'EC status', 'EC sanction order date', 'EC received at CLF', 'EC release date to PG', 'EC amount released (Rs)',
+      'WC status', 'WC sanction order date', 'WC received at CLF', 'WC 1st tranche (Rs)', 'WC 1st tranche date', 'WC 2nd tranche (Rs)', 'WC 2nd tranche date',
+      'Total amount (Rs)', 'Released to PG (Rs)', 'Still to release (Rs)', 'VGF status', 'VGF amount (Rs)', 'Grade', 'Complete (%)', 'Data to check', 'Last updated'],
+      rows.map(r => [r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[32], r[16], r[19], r[20], r[21], r[22], r[17], r[23], r[24], r[25], r[26], r[27], r[28], r[29], r[30],
+        r[29] === '' ? '' : Math.max(0, (+r[29] || 0) - (+r[30] || 0)), r[18], r[31], r[15], r[10], r[11] ? 'Yes' : '', r[13]])) +
+    '<div class="tbl"><table class="xskip"><tr>' + th('PG ID', 1) + th('Producer Group', 2) + (B.geo.length > 1 ? th('Block', 5) : '') + th('CLF', 6) + th('VC', 7) + th('Commodity', 8) + th('Status', 9) + (RF.ec || RF.wc || RF.vgf ? th('EC', 16) + th('WC', 17) + (RF.vgf ? th('VGF', 18) : '') : '') + th('Grade', 15) + th('Complete', 10) + th('Updated', 13) + '</tr>' +
+    pr.map(r => '<tr class="click" onclick="openPG(\'' + r[0] + '\')"><td>' + esc(r[1]) + '</td><td><b>' + esc(r[2]) + '</b>' + (r[11] ? ' <span class="pill warn" title="Data to check">check</span>' : '') + (r[12] ? ' <span class="pill info">open</span>' : '') + '</td>' +
+      (B.geo.length > 1 ? '<td>' + esc(r[5]) + '</td>' : '') + '<td>' + esc(r[6]) + '</td><td>' + esc(r[7]) + '</td><td>' + esc(r[8]) + '</td><td><span class="pill ' + (r[9] === 'Inactive' ? 'bad' : 'ok') + '">' + esc(r[9] || '—') + '</span></td>' + (RF.ec || RF.wc || RF.vgf ? '<td class="small">' + esc(r[16]) + '</td><td class="small">' + esc(r[17]) + '</td>' + (RF.vgf ? '<td class="small">' + esc(r[18]) + '</td>' : '') : '') + '<td>' + esc(r[15]) + '</td>' +
+      '<td><span class="cmp"><i style="width:' + r[10] + '%"></i></span><span class="small">' + r[10] + '%</span></td><td class="small">' + esc(r[13]) + '</td></tr>').join('') +
+    '</table></div><div class="pager"><button class="btn sec sm" ' + (RF.page ? '' : 'disabled') + ' onclick="RF.page--;drawRegister()">‹ Prev</button><span class="small">Page ' + (RF.page + 1) + ' of ' + pages + '</span><button class="btn sec sm" ' + (RF.page < pages - 1 ? '' : 'disabled') + ' onclick="RF.page++;drawRegister()">Next ›</button></div>';
+  const inp = $('rq'); inp.oninput = () => { clearTimeout(inp._t); inp._t = setTimeout(() => { RF.q = inp.value; RF.page = 0; drawRegister(); const x = $('rq'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); }, 250); };
+}
+
+/* ======================= PG FORM ======================= */
+let CUR = null, TAB = 'basic', SAVED = null;
+function openPG(recId) {
+  TAB = 'basic';
+  if (!recId) {
+    if (!isEntry()) return go('register');
+    const g = B.user.role === 'BLOCK' ? B.geo[0] : null;
+    CUR = { recId: '', block: g ? g[2] : '', district: g ? g[1] : '', dpmu: g ? g[0] : '', status: 'Active', canEdit: true, locked: false, isNew: true };
+    SAVED = {}; return drawPG();
+  }
+  call('getPG', TOKEN, recId).then(r => { CUR = r; SAVED = Object.assign({}, r); drawPG(); });
+}
+function fieldShown(f) { return !f.show || CUR[f.show[0]] === f.show[1]; }
+function isLocked(f) {
+  if (CUR.defunct) return true;
+  if (CUR.isNew || B.user.role === 'ADMIN') return false;
+  if (!CUR.canEdit) return true;
+  if (f.calc) return true;
+  if (f.k === 'gradTotal' && B.fields.filter(x => x.t === 'mark').some(x => CUR[x.k] !== '' && CUR[x.k] !== undefined)) return true;
+  if (f.k === 'block' || f.k === 'district' || f.k === 'pgId') return true;
+  return CUR.locked && SAVED[f.k] !== '' && SAVED[f.k] !== undefined && SAVED[f.k] !== null;
+}
+function optList(f) {
+  if (f.k === 'clf') return B.clfs.filter(c => c.block === CUR.block).map(c => c.clfName);
+  if (f.k === 'vc') return (B.vcs[CUR.block + '|' + CUR.clf] || []);
+  return B.lists[f.o] || [];
+}
+function renderField(f) {
+  const v = CUR[f.k] === undefined || CUR[f.k] === null ? '' : CUR[f.k];
+  const ro = isLocked(f);
+  const lab = '<label>' + esc(f.h.replace(/\s*\n\s*/g, ' ')) + (f.req || (f.show && f.req) ? ' <span class="req">*</span>' : '') + (ro && !f.calc && CUR.canEdit && !CUR.isNew && f.k !== 'block' && f.k !== 'district' && f.k !== 'pgId' ? ' <span class="lock">🔒</span>' : '') + '</label>';
+  let inp;
+  if (f.k === 'block' || f.k === 'district') {
+    if (CUR.isNew && B.user.role === 'ADMIN' && f.k === 'block') inp = '<select data-k="block"><option value="">Choose block</option>' + B.geo.map(g => '<option' + (g[2] === v ? ' selected' : '') + '>' + esc(g[2]) + '</option>').join('') + '</select>';
+    else inp = '<input readonly value="' + esc(v) + '">';
+  } else if (f.k === 'pgId') inp = '<input readonly value="' + esc(v || 'Given automatically when saved') + '">';
+  else if (f.t === 'sel' || f.t === 'clf' || f.t === 'vc') {
+    const list = optList(f), other = f.t !== 'sel' || B.otherAllowed[f.o];
+    const isOther = v !== '' && list.indexOf(v) < 0;
+    inp = '<select data-k="' + f.k + '"' + (ro ? ' disabled' : '') + '><option value="">— choose —</option>' + list.map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('') +
+      (other ? '<option value="__other"' + (isOther || CUR['_oth_' + f.k] ? ' selected' : '') + '>Other – specify</option>' : '') + '</select>' +
+      (other ? '<input class="oth' + (isOther || CUR['_oth_' + f.k] ? '' : ' hide') + '" data-oth="' + f.k + '" placeholder="Please specify" value="' + esc(isOther ? v : '') + '"' + (ro ? ' readonly' : '') + '>' : '');
+  } else if (f.t === 'long') inp = '<textarea data-k="' + f.k + '"' + (ro ? ' readonly' : '') + '>' + esc(v) + '</textarea>';
+  else {
+    const type = f.t === 'date' ? 'date' : (f.t === 'num' || f.t === 'int' || f.t === 'mark') ? 'number' : 'text';
+    const extra = f.t === 'mark' ? ' min="0" max="' + f.max + '" step="0.5"' : f.t === 'int' ? ' min="0" step="1"' : f.t === 'num' ? ' min="0" step="any"' : f.t === 'phone' ? ' inputmode="numeric" maxlength="10"' : f.t === 'acct' ? ' inputmode="numeric" maxlength="20"' : '';
+    inp = '<input type="' + type + '" data-k="' + f.k + '" value="' + esc(v) + '"' + extra + (ro ? ' readonly' : '') + (f.t === 'date' && !f.future ? ' max="' + new Date().toISOString().slice(0, 10) + '"' : '') + '>';
+    if (f.k === 'totalReleased') inp += '<div class="small muted">= EC released + WC 1st + 2nd tranche</div>';
+    if (f.k === 'gradTotal') inp += '<div class="small muted">Worked out from the 11 marks</div>';
+  }
+  return '<div class="fld' + (f.t === 'long' ? ' wide' : '') + '">' + lab + inp + '</div>';
+}
+function secFilled(s) {
+  return B.fields.filter(f => f.s === s && fieldShown(f) && !f.calc && f.t !== 'long' && f.k !== 'membersLoan').every(f => CUR[f.k] !== '' && CUR[f.k] !== undefined);
+}
+function drawPG(msgHtml) {
+  const r = CUR, u = B.user;
+  const title = r.isNew ? 'Add new PG' : esc(r.pgName) + ' <span class="muted small">' + esc(r.pgId) + '</span>';
+  let top = '';
+  if (!r.isNew && r.defunct) {
+    top = '<div class="note err">🗄️ <b>Defunct PG</b> since ' + esc(r.defunctOn || '–') + '. ' + esc(r.defunctReason) + '<br>It is kept for the record and left out of all counts, dashboards and reports.' + (B.user.role === 'ADMIN' ? ' <a href="#" onclick="restoreOne(\'' + r.recId + '\');return false">Restore it</a>' : '') + '</div>';
+  } else if (!r.isNew) {
+    if (r.canEdit && u.role === 'BLOCK') {
+      top = r.locked ? '<div class="note">🔒 Saved values are locked. You can fill any empty field. To change a filled value, ' +
+        (r.pendingReq ? '<b>your edit request is pending with State / Admin.</b>' : '<a href="#" onclick="askEdit(\'Edit\');return false">request an edit</a>.') + '</div>'
+        : '<div class="note ok">🔓 Open for editing until ' + esc(r.unlockUntil) + '. After that, saved values lock.</div>';
+    } else if (!r.canEdit) top = '<div class="note">View only. Data entry is done by the block login.</div>';
+    if (r.importNotes) top += '<div class="note"><b>Please check (found while importing the old sheet):</b><ul>' + String(r.importNotes).split(' | ').map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>';
+  }
+  const TC = ['#e8436b', '#f59e0b', '#5b4bdb', '#0fa3a3', '#2563eb', '#9c27b0', '#16a34a', '#f2643c', '#c2185b', '#0891b2'];
+  const tabs = B.sections.map((s, ti) => '<a style="--c:' + TC[ti % TC.length] + '" class="' + (TAB === s[0] ? 'on' : '') + '" onclick="collect();TAB=\'' + s[0] + '\';drawPG()">' + esc(s[1].replace('Funding Status', 'Funds').replace('CLF to PG Funds', 'CLF→PG')) + (secFilled(s[0]) ? '' : '<span class="dot" title="Incomplete"></span>') + '</a>').join('');
+  const fields = B.fields.filter(f => f.s === TAB && fieldShown(f));
+  const idx = B.sections.findIndex(s => s[0] === TAB);
+  const canSave = r.isNew || r.canEdit;
+  let h = '<div class="row" style="justify-content:space-between"><h2>' + title + '</h2><div class="row"><button class="btn sec" onclick="go(\'' + (r.defunct ? 'defunct' : 'register') + '\')">‹ Back to ' + (r.defunct ? 'Defunct PGs' : 'register') + '</button></div></div>' +
+    top + (msgHtml || '') + '<div class="card top" style="--bc:' + TC[Math.max(0, idx)] + '"><div class="tabs">' + tabs + '</div><div class="form" id="pgForm">' + fields.map(renderField).join('') + '</div>' +
+    '<div class="row" style="margin-top:16px;justify-content:space-between"><div class="row">' +
+    (idx > 0 ? '<button class="btn sec" onclick="collect();TAB=\'' + B.sections[idx - 1][0] + '\';drawPG()">‹ Previous</button>' : '') +
+    (idx < B.sections.length - 1 ? '<button class="btn sec" onclick="collect();TAB=\'' + B.sections[idx + 1][0] + '\';drawPG()">Next section ›</button>' : '') + '</div><div class="row">' +
+    (!r.isNew && r.canEdit && u.role === 'BLOCK' && !r.pendingReq ? '<button class="btn sec sm" onclick="askEdit(\'Delete\')">Request delete</button>' : '') +
+    (!r.isNew && r.isAdmin && !r.defunct ? '<button class="btn bad sm" onclick="adminDel()">Move to Defunct</button>' : '') +
+    (!r.isNew && r.isAdmin && r.defunct ? '<button class="btn ok sm" onclick="restoreOne(\'' + r.recId + '\')">Restore PG</button>' : '') +
+    (!r.isNew && isApprover() && !r.locked && !r.defunct ? '<button class="btn sec sm" onclick="relock()">Lock again</button>' : '') +
+    (canSave ? '<button class="btn" onclick="savePGNow()">💾 Save ' + (r.isNew ? 'new PG' : 'changes') + '</button>' : '') + '</div></div></div>';
+  if (!r.isNew && r.history && r.history.length) h += '<div class="card"><h3 style="margin-top:0">Recent changes</h3><table>' + r.history.map(x => '<tr><td class="small" style="white-space:nowrap">' + esc(x[0]) + '</td><td class="small">' + esc(x[1]) + '</td><td class="small">' + esc(x[2]) + '</td><td class="small">' + esc(x[3]) + '</td></tr>').join('') + '</table></div>';
+  $('main').innerHTML = h;
+  // wire inputs
+  document.querySelectorAll('#pgForm [data-k]').forEach(el => {
+    el.addEventListener('change', () => {
+      const k = el.dataset.k;
+      if (el.tagName === 'SELECT') {
+        const oth = document.querySelector('[data-oth="' + k + '"]');
+        if (oth) { oth.classList.toggle('hide', el.value !== '__other'); if (el.value === '__other') { CUR['_oth_' + k] = 1; oth.focus(); } else CUR['_oth_' + k] = 0; }
+      }
+      collect();
+      if (k === 'block') { const g = B.geo.find(x => x[2] === CUR.block); CUR.district = g ? g[1] : ''; CUR.clf = ''; CUR.vc = ''; drawPG(); return; }
+      if (k === 'clf') { CUR.vc = ''; drawPG(); return; }
+      if (B.fields.some(f => f.show && f.show[0] === k) || B.fields.find(f => f.k === k).t === 'mark' || /Amt|ecAmount|ecReleased|wcReleased/.test(k)) { calcLocal(); drawPG(); }
+    });
+  });
+}
+function collect() {
+  document.querySelectorAll('#pgForm [data-k]').forEach(el => {
+    const k = el.dataset.k; if (el.readOnly || el.disabled) return;
+    let v = el.value;
+    if (v === '__other') { const o = document.querySelector('[data-oth="' + k + '"]'); v = o ? o.value.trim() : ''; }
+    CUR[k] = v;
+  });
+  document.querySelectorAll('#pgForm [data-oth]').forEach(o => { const k = o.dataset.oth; const s = document.querySelector('select[data-k="' + k + '"]'); if (s && s.value === '__other' && !o.readOnly) CUR[k] = o.value.trim(); });
+}
+function calcLocal() {
+  const n = v => +v || 0;
+  const rel = (CUR.ecReleased === 'Yes' ? n(CUR.ecAmount) : 0) + (CUR.wcReleased === 'Yes' ? n(CUR.wcT1Amt) + n(CUR.wcT2Amt) : 0);
+  CUR.totalReleased = rel || '';
+  const marks = B.fields.filter(f => f.t === 'mark').map(f => CUR[f.k]);
+  if (CUR.gradDone === 'Yes' && marks.some(m => m !== '' && m !== undefined)) {
+    const s = marks.reduce((a, m) => a + n(m), 0);
+    CUR.gradTotal = Math.round(s * 100 / 105 * 100) / 100; // matches APP.gradeMode 'scaled' in Code.gs
+    CUR.grade = CUR.gradTotal >= 70 ? 'A' : CUR.gradTotal >= 60 ? 'B' : CUR.gradTotal >= 55 ? 'C' : 'Fail';
+  }
+}
+function savePGNow() {
+  collect();
+  const data = Object.assign({}, CUR);
+  call('savePG', TOKEN, data).then(res => {
+    const warn = res.warnings && res.warnings.length ? errBox(res.warnings, 'warn') : '';
+    if (!res.ok) {
+      // jump to the first section with an error
+      const lab = res.errors[0] || '';
+      const f = B.fields.find(x => lab.indexOf(x.h.replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim()) === 0);
+      if (f) TAB = f.s;
+      drawPG(errBox(res.errors) + warn); window.scrollTo(0, 0); return;
+    }
+    toast(res.msg, 5000);
+    const wasNew = CUR.isNew;
+    CUR = Object.assign(res.rec, { canEdit: true, isAdmin: B.user.role === 'ADMIN', history: CUR.history || [], pendingReq: CUR.pendingReq });
+    SAVED = Object.assign({}, CUR); PGS = null;
+    if (wasNew) B.vcs[CUR.block + '|' + CUR.clf] = Array.from(new Set((B.vcs[CUR.block + '|' + CUR.clf] || []).concat([CUR.vc]))).sort();
+    if (wasNew && !B.clfs.some(c => c.block === CUR.block && c.clfName === CUR.clf)) B.clfs.push({ clfName: CUR.clf, block: CUR.block });
+    openPG(CUR.recId);
+    if (warn) setTimeout(() => toast('Saved. Some older problems in this record still need fixing – see the notes at the top.', 6000), 400);
+  }).catch(e => drawPG(errBox([e.message])));
+}
+function askEdit(type) {
+  modal('<h3 style="margin-top:0">' + (type === 'Delete' ? 'Request to delete this PG' : 'Request to edit saved values') + '</h3><p class="small muted">' +
+    (type === 'Delete' ? 'State / Admin will review. If approved, the PG moves to the Defunct PGs list: kept for the record, but left out of all counts and reports.' : 'Say which values are wrong and why. Once approved, this PG opens for editing for ' + B.unlockHours + ' hours.') +
+    '</p><textarea id="rq_reason" placeholder="Reason"></textarea><div id="rqerr" class="note err hide" style="margin-top:8px"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn sec" onclick="closeModal()">Cancel</button><button class="btn" onclick="sendReq(\'' + type + '\')">Send request</button></div>');
+}
+function sendReq(type) {
+  call('requestEdit', TOKEN, CUR.recId, type, $('rq_reason').value).then(m => { closeModal(); toast(m); CUR.pendingReq = true; drawPG(); })
+    .catch(e => { $('rqerr').textContent = e.message; $('rqerr').classList.remove('hide'); });
+}
+function adminDel() { const why = prompt('Move ' + CUR.pgName + ' (' + CUR.pgId + ') to Defunct PGs?\nIt will be left out of all counts and reports, but kept for the record.\n\nReason:', ''); if (why === null) return; call('adminDeletePG', TOKEN, CUR.recId, why).then(m => { toast(m); PGS = null; DEFUNCT = null; DASH = null; go('register'); }); }
+function relock() { call('relockPG', TOKEN, CUR.recId).then(m => { toast(m); openPG(CUR.recId); }); }
+
+/* ======================= CLF ======================= */
+const CF = { dpmu: '', district: '', block: '' };
+function viewCLF(refresh) {
+  if (CLFS && !refresh) return drawCLF();
+  $('main').innerHTML = '<h2>CLF Details</h2><div class="muted">Loading…</div>';
+  call('listCLFs', TOKEN).then(l => { CLFS = l; drawCLF(); });
+}
+function drawCLF() {
+  const rows = CLFS.filter(c => (!CF.dpmu || c.dpmu === CF.dpmu) && (!CF.district || c.district === CF.district) && (!CF.block || c.block === CF.block));
+  const t = {}; rows.forEach(c => Object.keys(c.stats).forEach(k => t[k] = (t[k] || 0) + c.stats[k]));
+  ['fundVGF', 'fundCMTC', 'fundCRIF'].forEach(k => t[k] = rows.reduce((a, c) => a + (+c[k] || 0), 0));
+  $('main').innerHTML = '<div class="row" style="justify-content:space-between"><h2>CLF Details</h2><div class="row">' + (isEntry() ? '<button class="btn" onclick="editCLF(null)">➕ Add CLF</button>' : '') + '<button class="btn sec" onclick="viewCLF(true)">↻</button></div></div>' +
+    '<div class="card filters row" id="cfil">' + geoFilters('cfil', CF, false, drawCLF) + '<span class="small muted">Counts and amounts are worked out live from the PG records.</span></div>' +
+    xTable('CLF Details', ['DPMU', 'District', 'Block', 'CLF', 'Date of formation', 'Registration', 'Grading', 'Bank', 'Branch', 'Account No.', 'VCs', 'Agri/Horti PGs', 'Fishery PGs', 'ARDD PGs', 'Total PGs', 'HH', 'WC sanctioned', 'WC at CLF', 'WC to PG', 'EC sanctioned', 'EC at CLF', 'EC to PG', 'PG EC+WC (Rs)', 'Released to PG (Rs)', 'Remaining (Rs)', 'VGF (Rs)', 'CMTC (Rs)', 'CRIF (Rs)', 'Model CLF', 'CMTC identified', 'Remarks'],
+      rows.map(c => { const s = c.stats; return [c.dpmu, c.district, c.block, c.clfName, dmy(c.formationDate), c.registration, c.grading, c.bank, c.branch, c.accountNo || '', s.vcs, s.agri, s.fish, s.ardd, s.pgs, s.hh, s.wcS, s.wcC, s.wcP, s.ecS, s.ecC, s.ecP, s.amt, s.rel, s.amt - s.rel, c.fundVGF, c.fundCMTC, c.fundCRIF, c.modelClf, c.cmtc, c.remarks]; })) +
+    '<div class="tbl"><table class="xskip"><tr><th>Block</th><th>CLF</th><th>Grading</th><th class="n">VCs</th><th class="n">Agri</th><th class="n">Fishery</th><th class="n">ARDD</th><th class="n">PGs</th><th class="n">HH</th><th class="n">WC sanct. / CLF / PG</th><th class="n">EC sanct. / CLF / PG</th><th class="n">PG EC+WC</th><th class="n">Released</th><th class="n">Remaining</th><th class="n">VGF</th><th class="n">CMTC</th><th class="n">CRIF</th><th>Model / CMTC</th></tr>' +
+    rows.map((c, i) => { const s = c.stats; return '<tr class="click" onclick="editCLF(' + i + ')"><td>' + esc(c.block) + '</td><td><b>' + esc(c.clfName) + '</b></td><td>' + esc(c.grading) + '</td><td class="n">' + s.vcs + '</td><td class="n">' + s.agri + '</td><td class="n">' + s.fish + '</td><td class="n">' + s.ardd + '</td><td class="n">' + s.pgs + '</td><td class="n">' + fmt(s.hh) + '</td><td class="n">' + s.wcS + ' / ' + s.wcC + ' / ' + s.wcP + '</td><td class="n">' + s.ecS + ' / ' + s.ecC + ' / ' + s.ecP + '</td><td class="n">' + rs(s.amt) + '</td><td class="n">' + rs(s.rel) + '</td><td class="n">' + rs(s.amt - s.rel) + '</td><td class="n">' + rs(c.fundVGF) + '</td><td class="n">' + rs(c.fundCMTC) + '</td><td class="n">' + rs(c.fundCRIF) + '</td><td>' + esc(c.modelClf || '–') + ' / ' + esc(c.cmtc || '–') + '</td></tr>'; }).join('') +
+    '<tr class="tot"><td colspan="3">Total (' + rows.length + ' CLFs)</td><td class="n">' + fmt(t.vcs) + '</td><td class="n">' + fmt(t.agri) + '</td><td class="n">' + fmt(t.fish) + '</td><td class="n">' + fmt(t.ardd) + '</td><td class="n">' + fmt(t.pgs) + '</td><td class="n">' + fmt(t.hh) + '</td><td class="n">' + fmt(t.wcS) + ' / ' + fmt(t.wcC) + ' / ' + fmt(t.wcP) + '</td><td class="n">' + fmt(t.ecS) + ' / ' + fmt(t.ecC) + ' / ' + fmt(t.ecP) + '</td><td class="n">' + rs(t.amt) + '</td><td class="n">' + rs(t.rel) + '</td><td class="n">' + rs((t.amt || 0) - (t.rel || 0)) + '</td><td class="n">' + rs(t.fundVGF) + '</td><td class="n">' + rs(t.fundCMTC) + '</td><td class="n">' + rs(t.fundCRIF) + '</td><td></td></tr></table></div>';
+  CLFS._rows = rows;
+}
+function editCLF(i) {
+  const c = i === null ? { block: B.user.role === 'BLOCK' ? B.user.block : '', canEdit: true, isNew: true } : CLFS._rows[i];
+  const ro = f => !c.canEdit || (!c.isNew && B.user.role === 'BLOCK' && f.k !== 'remarks' && c[f.k] !== '' && c[f.k] !== undefined && c[f.k] !== null);
+  const fld = f => {
+    const v = c[f.k] === undefined || c[f.k] === null ? '' : c[f.k];
+    let inp;
+    if (f.k === 'district') return '';
+    if (f.k === 'block') inp = (c.isNew && B.user.role === 'ADMIN') ? '<select id="cf_block">' + B.geo.map(g => '<option' + (g[2] === v ? ' selected' : '') + '>' + esc(g[2]) + '</option>').join('') + '</select>' : '<input readonly value="' + esc(v) + '" id="cf_block">';
+    else if (f.t === 'sel') inp = '<select id="cf_' + f.k + '"' + (ro(f) ? ' disabled' : '') + '><option value="">—</option>' + (B.lists[f.o] || []).concat(v && (B.lists[f.o] || []).indexOf(v) < 0 ? [v] : []).map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
+    else if (f.t === 'long') inp = '<textarea id="cf_' + f.k + '"' + (ro(f) ? ' readonly' : '') + '>' + esc(v) + '</textarea>';
+    else inp = '<input id="cf_' + f.k + '" type="' + (f.t === 'date' ? 'date' : f.t === 'num' ? 'number' : 'text') + '" value="' + esc(v) + '"' + (ro(f) ? ' readonly' : '') + '>';
+    return '<div class="fld' + (f.t === 'long' ? ' wide' : '') + '"><label>' + esc(f.h) + (f.req ? ' <span class="req">*</span>' : '') + (ro(f) && c.canEdit ? ' <span class="lock">🔒</span>' : '') + '</label>' + inp + '</div>';
+  };
+  modal('<h3 style="margin-top:0">' + (c.isNew ? 'Add CLF' : esc(c.clfName)) + '</h3>' + (c.canEdit && !c.isNew && B.user.role === 'BLOCK' ? '<p class="small muted">Saved values are locked; ask Admin to change them. Empty fields can be filled.</p>' : '') +
+    '<div class="form" style="grid-template-columns:1fr 1fr">' + B.clfFields.map(fld).join('') + '</div><div id="cferr"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn sec" onclick="closeModal()">Close</button>' +
+    (c.canEdit ? '<button class="btn" onclick="saveCLFNow(' + (i === null ? 'null' : i) + ')">Save</button>' : '') + '</div>');
+}
+function saveCLFNow(i) {
+  const c = i === null ? {} : CLFS._rows[i];
+  const d = { clfId: c.clfId || '' };
+  B.clfFields.forEach(f => { const el = $('cf_' + f.k); d[f.k] = el ? el.value : (c[f.k] || ''); });
+  call('saveCLF', TOKEN, d).then(r => {
+    if (!r.ok) { $('cferr').innerHTML = errBox(r.errors); return; }
+    closeModal(); toast(r.msg); CLFS = null;
+    if (i === null || c.clfName !== d.clfName) call('bootstrap', TOKEN).then(b => { B.clfs = b.clfs; B.vcs = b.vcs; });
+    viewCLF(true);
+  }).catch(e => { $('cferr').innerHTML = errBox([e.message]); });
+}
+
+/* ======================= REQUESTS ======================= */
+function viewRequests() {
+  $('main').innerHTML = '<h2>Edit requests</h2><div class="muted">Loading…</div>';
+  call('listRequests', TOKEN).then(list => {
+    const pend = list.filter(q => q.status === 'Pending'), done = list.filter(q => q.status !== 'Pending');
+    const row = q => '<tr><td class="small">' + esc(q.requestedAt) + '</td><td><span class="pill ' + (q.type === 'Delete' ? 'bad' : 'info') + '">' + esc(q.type) + '</span></td><td><a href="#" onclick="openPG(\'' + q.recId + '\');return false">' + esc(q.pgName) + '</a><div class="small muted">' + esc(q.pgId) + ' · ' + esc(q.block) + '</div></td><td>' + esc(q.reason) + '</td><td class="small">' + esc(q.requestedBy) + '</td><td>' +
+      (q.status === 'Pending' ? (isApprover() ? '<div class="row"><button class="btn ok sm" onclick="decide(\'' + q.reqId + '\',\'Approved\')">Approve</button><button class="btn bad sm" onclick="decide(\'' + q.reqId + '\',\'Rejected\')">Reject</button></div>' : '<span class="pill warn">Pending</span>')
+        : '<span class="pill ' + (q.status === 'Approved' ? 'ok' : 'bad') + '">' + esc(q.status) + '</span><div class="small muted">' + esc(q.decidedBy) + ' · ' + esc(q.decidedAt) + (q.decisionNote ? '<br>' + esc(q.decisionNote) : '') + '</div>') + '</td></tr>';
+    const tbl = l => l.length ? '<div class="tbl"><table><tr><th>Requested</th><th>Type</th><th>PG</th><th>Reason</th><th>By</th><th>Status</th></tr>' + l.map(row).join('') + '</table></div>' : '<p class="muted">None.</p>';
+    $('main').innerHTML = '<h2>Edit requests</h2><p class="small muted">Block logins can fill empty fields any time. Changing a saved value, or deleting a PG, needs approval from State or Admin. An approved edit keeps the PG open for ' + B.unlockHours + ' hours.</p>' +
+      '<div class="card"><h3 style="margin-top:0">Pending (' + pend.length + ')</h3>' + tbl(pend) + '</div><div class="card"><h3 style="margin-top:0">Decided</h3>' + tbl(done) + '</div>';
+  });
+}
+function decide(id, d) {
+  const note = d === 'Rejected' ? prompt('Reason for rejecting (shown to the block):', '') : '';
+  if (note === null) return;
+  call('decideRequest', TOKEN, id, d, note).then(m => { toast(m); B.reqPending = Math.max(0, B.reqPending - 1); buildNav(); PGS = null; go('requests'); });
+}
+
+/* ======================= ISSUES ======================= */
+function viewIssues() {
+  $('main').innerHTML = '<h2>Data to check</h2><div class="muted">Loading…</div>';
+  call('listIssues', TOKEN).then(l => {
+    $('main').innerHTML = '<h2>Data to check</h2><p class="small muted">While copying the old PG Database sheet, the app cleaned obvious typing issues (Yes/YES/yes, TRUE/FALSE ticks, dates typed as text, values in the wrong column). The PGs below have something a person should confirm. Each note disappears once that field is corrected and saved.</p>' +
+      '<div class="small muted" style="margin-bottom:6px">' + fmt(l.length) + ' PGs</div><div class="tbl"><table><tr><th>PG ID</th><th>PG</th><th>Block</th><th>CLF</th><th>What to check</th></tr>' +
+      l.map(r => '<tr class="click" onclick="openPG(\'' + r[0] + '\')"><td>' + esc(r[1]) + '</td><td><b>' + esc(r[2]) + '</b></td><td>' + esc(r[3]) + '</td><td>' + esc(r[4]) + '</td><td class="small">' + String(r[5]).split(' | ').map(esc).join('<br>') + '</td></tr>').join('') + '</table></div>';
+  });
+}
+
+/* ======================= REPORTS ======================= */
+const XF = { dpmu: '', district: '', block: '', commodity: '' };
+function viewReports() {
+  $('main').innerHTML = '<h2>Excel report</h2><div class="card"><p>Downloads one Excel file with four sheets: <b>PG Database</b> (same columns as the old block tabs), <b>Block Summary</b>, <b>CLF Details</b> and <b>Data to check</b>, for the area you choose.</p>' +
+    '<div class="row filters" id="xfil">' + geoFilters('xfil', XF, true, viewReports) + '<button class="btn" id="xbtn" onclick="dlExcel()">⬇️ Download Excel</button></div></div>' +
+    (isApprover() ? '<div class="card"><h3 style="margin-top:0">App_Mastersheet</h3><p class="small muted">The App_Mastersheet tab in the Google Sheet holds every PG in the original column layout, for other sheets and formulas to read. It rebuilds itself every hour; use this to rebuild it now.</p><button class="btn sec" onclick="call(\'rebuildMasterNow\',TOKEN).then(toast)">Rebuild now</button></div>' : '');
+}
+function dlExcel() {
+  $('xbtn').disabled = true; $('xbtn').textContent = 'Preparing… (up to a minute)';
+  call('exportExcel', TOKEN, XF).then(r => {
+    const bin = atob(r.b64), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([arr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = r.name; document.body.appendChild(a); a.click(); a.remove();
+    viewReports(); toast('Downloaded ' + r.name);
+  }).catch(e => { viewReports(); toast(e.message, 6000); });
+}
+
+
+
+/* ======================= DEFUNCT PGs ======================= */
+const DFF = { dpmu: '', district: '', block: '', commodity: '', q: '', why: '' };
+let DEFUNCT = null;
+function viewDefunct(refresh) {
+  if (DEFUNCT && !refresh) return drawDefunct();
+  $('main').innerHTML = '<h2>Defunct PGs</h2><div class="muted">Loading…</div>';
+  call('listDefunct', TOKEN).then(l => { DEFUNCT = l; drawDefunct(); });
+}
+// rows: 0 recId,1 pgId,2 name,3 dpmu,4 district,5 block,6 clf,7 vc,8 commodity,9 since,10 reason,11 members,12 total,13 released,14 grade
+function drawDefunct() {
+  const q = DFF.q.toLowerCase();
+  const kind = r => /^Removed from the old/.test(r[10]) ? 'sheet' : 'app';
+  const rows = DEFUNCT.filter(r => (!DFF.dpmu || r[3] === DFF.dpmu) && (!DFF.district || r[4] === DFF.district) && (!DFF.block || r[5] === DFF.block) && (!DFF.commodity || r[8] === DFF.commodity) &&
+    (!DFF.why || kind(r) === DFF.why) && (!q || (r[1] + ' ' + r[2] + ' ' + r[6] + ' ' + r[7]).toLowerCase().indexOf(q) >= 0));
+  $('main').innerHTML = '<div class="row" style="justify-content:space-between"><h2>Defunct PGs</h2><button class="btn sec" onclick="viewDefunct(true)">↻</button></div>' +
+    '<p class="small muted" style="margin-top:0">PGs removed from the old PG Database sheet, or deleted in the app. They are kept here for the record and are <b>not counted</b> in the register, dashboards or reports.' + (B.user.role === 'ADMIN' ? ' Admin can restore any of them.' : '') + '</p>' +
+    '<div class="card filters row" id="dffil"><input id="dfq" placeholder="Search PG name, ID, CLF, VC…" value="' + esc(DFF.q) + '" style="flex:1;min-width:200px">' + geoFilters('dffil', DFF, true, drawDefunct) +
+    '<select onchange="DFF.why=this.value;drawDefunct()">' + [['', 'Any reason'], ['sheet', 'Removed from the old sheet'], ['app', 'Deleted in the app']].map(o => '<option value="' + o[0] + '"' + (DFF.why === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>' +
+    '<div class="small muted" style="margin-bottom:6px">' + fmt(rows.length) + ' defunct PGs</div>' +
+    (rows.length ? xTable('Defunct PGs', ['PG Unique ID', 'Producer Group', 'DPMU', 'District', 'Block', 'CLF', 'VC', 'Commodity', 'Defunct since', 'Reason', 'PG members', 'Total amount (Rs)', 'Released to PG (Rs)', 'Grade'], rows.map(r => r.slice(1))) +
+      '<div class="tbl"><table class="xskip"><tr><th>PG ID</th><th>Producer Group</th>' + (B.geo.length > 1 ? '<th>Block</th>' : '') + '<th>CLF</th><th>Commodity</th><th>Defunct since</th><th>Reason</th>' + (B.user.role === 'ADMIN' ? '<th></th>' : '') + '</tr>' +
+      rows.map(r => '<tr class="click" onclick="openPG(\'' + r[0] + '\')"><td>' + esc(r[1]) + '</td><td><b>' + esc(r[2]) + '</b></td>' + (B.geo.length > 1 ? '<td>' + esc(r[5]) + '</td>' : '') + '<td>' + esc(r[6]) + '</td><td>' + esc(r[8]) + '</td><td class="small">' + esc(r[9]) + '</td><td class="small">' + esc(r[10]) + '</td>' +
+        (B.user.role === 'ADMIN' ? '<td><button class="btn ok sm" onclick="event.stopPropagation();restoreOne(\'' + r[0] + '\')">Restore</button></td>' : '') + '</tr>').join('') + '</table></div>'
+      : '<div class="card"><p class="muted" style="margin:0">No defunct PGs' + (DEFUNCT.length ? ' match these filters' : '') + '.</p></div>');
+  const inp = $('dfq'); inp.oninput = () => { clearTimeout(inp._t); inp._t = setTimeout(() => { DFF.q = inp.value; drawDefunct(); const x = $('dfq'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); }, 250); };
+}
+function restoreOne(recId) {
+  if (!confirm('Restore this PG? It will be active again and counted in all reports.')) return;
+  call('restorePG', TOKEN, recId).then(m => { toast(m, 5000); DEFUNCT = null; PGS = null; DASH = null; CLFS = null; if (VIEW === 'defunct' && !document.getElementById('pgForm')) viewDefunct(true); else openPG(recId); }).catch(e => toast(e.message, 7000));
+}
+
+/* ======================= SYNC WITH THE OLD SHEET (admin) ======================= */
+function viewSync() {
+  $('main').innerHTML = '<h2>Sync with the old PG Database sheet</h2><div class="muted">Loading…</div>';
+  call('syncStatus', TOKEN).then(s => {
+    B.sync = s; buildNav(); document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === 'sync'));
+    const modes = [[0, 'Off'], [15, 'Every 15 minutes'], [30, 'Every 30 minutes'], [60, 'Every hour'], [360, 'Every 6 hours'], [1440, 'Once a day (about 7 am)']];
+    $('main').innerHTML = '<h2>Sync with the old PG Database sheet</h2>' +
+      '<div class="kpi-s"><div class="k"><b style="color:' + (s.on ? '#15803d' : '#b45309') + '">' + (s.on ? 'ON' : 'OFF') + '</b><span>' + esc(s.modeLabel) + '</span></div>' +
+      '<div class="k"><b>' + esc(s.at || '–') + '</b><span>last sync</span></div>' +
+      '<div class="k"><b>' + fmt(s.updated) + ' / ' + fmt(s.added) + '</b><span>PGs updated / added in the last sync</span></div>' +
+      '<div class="k"><b>' + fmt(s.defunct) + ' / ' + fmt(s.restored) + '</b><span>moved to Defunct / restored in the last sync</span></div>' +
+      '<div class="k"><b>' + fmt(s.open) + '</b><span>differences left alone (Sync_Open_Items tab)</span></div></div>' +
+      (s.msg ? '<div class="note ' + (s.ok ? 'ok' : 'err') + '">' + esc(s.msg) + '</div>' : '') +
+      '<div class="card top" style="--bc:#0891b2"><h3 style="margin-top:0">Automatic sync</h3><div class="row"><select id="syncMode">' +
+      modes.map(m => '<option value="' + m[0] + '"' + (m[0] === s.mode ? ' selected' : '') + '>' + m[1] + '</option>').join('') +
+      '</select><button class="btn" onclick="saveSyncMode()">Save</button><button class="btn sec" id="syncNowBtn" onclick="runSyncNow()">🔄 Sync now</button></div>' +
+      '<ul class="small" style="margin:12px 0 0 18px;padding:0;line-height:1.6">' +
+      '<li>The app copies changes from the old Google Sheet (the block tabs) on this timer. It is a scheduled copy, not a live link: changes appear at the next sync.</li>' +
+      '<li><b>PGs never edited in the app</b> take every change from the sheet. <b>PGs edited in the app</b> only get their empty fields filled; values that differ are left as they are in the app and listed in the <b>Sync_Open_Items</b> tab.</li>' +
+      '<li>New PGs in the sheet are added. A PG <b>removed from the sheet</b> moves to <b>Defunct PGs</b> (kept, but left out of all counts). If it comes back into the sheet it is restored automatically. A PG already edited in the app stays active and is listed in Sync_Open_Items instead.</li>' +
+      '<li><b>Safety:</b> if a block tab is missing, or more than 5% of PGs disappear at once, nothing is moved to Defunct and you get a warning here.</li>' +
+      '<li>Every change is written to the <b>Sync_Report</b> tab with the old and new value.</li>' +
+      '<li>While a sync runs (usually under a minute), a save in the app may wait a few seconds.</li>' +
+      '<li><b>When the blocks start entering data in the app, turn this Off</b> so the two never compete.</li></ul></div>' +
+      '<div class="card top" style="--bc:#5b4bdb"><h3 style="margin-top:0">Source sheet (the main PG Database)</h3>' +
+      '<p class="small muted" style="margin:4px 0 8px">The sync reads the block tabs (Damcherra, Dasda, …) of this Google Sheet. If your team now works in a different copy, paste its link here.</p>' +
+      '<div class="row"><input id="srcLink" placeholder="Paste the Google Sheet link here" style="flex:1;min-width:260px"><button class="btn sec" onclick="saveSource()">Use this sheet</button><button class="btn" id="chkBtn" onclick="runCheck()">🔍 Check connection</button></div><div id="chkOut" style="margin-top:12px"></div></div>';
+  });
+}
+function saveSource() { call('setSourceSheet', TOKEN, $('srcLink').value).then(m => { toast(m, 7000); runCheck(); }).catch(e => { $('chkOut').innerHTML = errBox([e.message]); }); }
+function runCheck() {
+  $('chkBtn').disabled = true; $('chkBtn').textContent = 'Checking…';
+  call('checkSource', TOKEN).then(r => {
+    $('chkBtn').disabled = false; $('chkBtn').textContent = '🔍 Check connection';
+    const probs = [];
+    if (!r.ok) probs.push(r.error);
+    if (!r.sync.on) probs.push('Automatic sync is OFF. Choose a schedule above and click Save, or click "Sync now".');
+    if (r.sync.on && !r.sync.ok) probs.push('The last sync failed: ' + r.sync.msg);
+    if (r.ok && r.tabs.some(t => t[1] !== 'OK')) probs.push('Some block tabs could not be read (see the table). Their PGs are not synced.');
+    if (r.ok && r.tabs.some(t => t[5])) probs.push('PGs already edited in the app keep their app values; differences are listed in the Sync_Open_Items tab, not copied.');
+    $('chkOut').innerHTML = (r.ok ? '<div class="note ok">Connected to <b>' + esc(r.name) + '</b> · <a href="' + esc(r.url) + '" target="_blank">open it</a>' + (r.lastEdited ? ' · last edited ' + esc(r.lastEdited) : '') + (r.sync.at ? ' · last sync ' + esc(r.sync.at) : ' · never synced') + (r.runsAs ? '<br><span class="small">The app runs as ' + esc(r.runsAs) + '</span>' : '') + '</div>' : '') +
+      (probs.length ? errBox(probs, 'warn') : '<div class="note ok">No problem found. Changes made in the source sheet appear in the app at the next sync (' + esc(r.sync.modeLabel) + ').</div>') +
+      (r.ok ? '<div class="tbl" style="max-height:420px"><table><tr><th>Block tab</th><th>Status</th><th class="n">PGs in sheet</th><th class="n">Headings recognised</th><th class="n">PGs in app</th><th class="n">Edited in app</th></tr>' +
+        r.tabs.map(t => '<tr><td>' + esc(t[0]) + '</td><td>' + (t[1] === 'OK' ? '<span class="pill ok">OK</span>' : '<span class="pill bad">' + esc(t[1]) + '</span>') + '</td><td class="n">' + fmt(t[2]) + '</td><td class="n">' + fmt(t[3]) + '</td><td class="n">' + fmt(t[4]) + (t[2] !== t[4] && t[1] === 'OK' ? ' <span class="pill warn">differs</span>' : '') + '</td><td class="n">' + fmt(t[5]) + '</td></tr>').join('') + '</table></div>' +
+        (r.otherTabs.length ? '<p class="small muted">Other tabs in the sheet (not read by the sync): ' + r.otherTabs.map(esc).join(', ') + '</p>' : '') : '');
+  }).catch(e => { $('chkBtn').disabled = false; $('chkBtn').textContent = '🔍 Check connection'; $('chkOut').innerHTML = errBox([e.message]); });
+}
+function saveSyncMode() { call('setAutoSync', TOKEN, +$('syncMode').value).then(m => { toast(m); viewSync(); }).catch(e => toast(e.message, 6000)); }
+function runSyncNow() {
+  $('syncNowBtn').disabled = true; $('syncNowBtn').textContent = 'Syncing… (up to a minute)';
+  call('syncNow', TOKEN).then(m => { toast('Sync finished', 4000); PGS = null; DASH = null; CLFS = null; viewSync(); }).catch(e => { toast(e.message, 7000); viewSync(); });
+}
+
+/* ======================= USERS (admin) ======================= */
+function viewUsers() {
+  $('main').innerHTML = '<h2>Logins</h2><div class="muted">Loading…</div>';
+  call('listUsers', TOKEN).then(l => {
+    window._users = l;
+    $('main').innerHTML = '<div class="row" style="justify-content:space-between"><h2>Logins</h2><button class="btn" onclick="editUser(-1)">➕ New login</button></div>' +
+      '<div class="tbl"><table><tr><th>User ID</th><th>Name</th><th>Role</th><th>Area</th><th>Status</th><th>Last login</th><th></th></tr>' +
+      l.map((u, i) => '<tr><td><b>' + esc(u.userId) + '</b></td><td>' + esc(u.name) + '</td><td>' + esc(ROLE[u.role] || u.role) + '</td><td class="small">' + esc(u.block || u.district || u.dpmu || 'All') + '</td><td>' +
+        (u.active === 'Yes' ? '<span class="pill ok">Active</span>' : '<span class="pill bad">Disabled</span>') + (u.mustChange === 'Yes' ? ' <span class="pill">first login</span>' : '') +
+        (String(u.resetRequested).indexOf('Yes') === 0 ? '<div class="pill warn" title="' + esc(u.resetRequested) + '">reset requested</div>' : '') + '</td><td class="small">' + esc(u.lastLogin) + '</td><td><div class="row"><button class="btn sec sm" onclick="editUser(' + i + ')">Edit</button><button class="btn sec sm" onclick="resetPwd(\'' + esc(u.userId) + '\')">Reset password</button></div></td></tr>').join('') + '</table></div>';
+  });
+}
+function resetPwd(id) {
+  if (!confirm('Reset the password of ' + id + '?')) return;
+  call('resetUserPassword', TOKEN, id).then(p => { modal('<h3 style="margin-top:0">Temporary password</h3><p>Give this to <b>' + esc(id) + '</b>. They must change it at login.</p><p style="font-size:22px;font-weight:700;letter-spacing:1px">' + esc(p) + '</p><div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal();viewUsers()">Done</button></div>'); B.resets = Math.max(0, B.resets - 1); buildNav(); });
+}
+function editUser(i) {
+  const u = i >= 0 ? window._users[i] : { role: 'BLOCK', active: 'Yes' };
+  const uniq = a => a.filter((v, j) => a.indexOf(v) === j);
+  modal('<h3 style="margin-top:0">' + (i >= 0 ? 'Edit login' : 'New login') + '</h3><div class="form" style="grid-template-columns:1fr 1fr">' +
+    '<div class="fld"><label>User ID</label><input id="u_id" value="' + esc(u.userId || '') + '"' + (i >= 0 ? ' readonly' : '') + '></div>' +
+    '<div class="fld"><label>Name</label><input id="u_name" value="' + esc(u.name || '') + '"></div>' +
+    '<div class="fld"><label>Role</label><select id="u_role">' + Object.keys(ROLE).map(r => '<option value="' + r + '"' + (r === u.role ? ' selected' : '') + '>' + ROLE[r] + '</option>').join('') + '</select></div>' +
+    '<div class="fld"><label>Status</label><select id="u_active"><option' + (u.active === 'Yes' ? ' selected' : '') + ' value="Yes">Active</option><option value="No"' + (u.active === 'No' ? ' selected' : '') + '>Disabled</option></select></div>' +
+    '<div class="fld"><label>DPMU (for DPMU role)</label><select id="u_dpmu"><option value=""></option>' + uniq(B.geo.map(g => g[0])).map(v => '<option' + (v === u.dpmu ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div>' +
+    '<div class="fld"><label>District (for District role)</label><select id="u_district"><option value=""></option>' + uniq(B.geo.map(g => g[1])).map(v => '<option' + (v === u.district ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div>' +
+    '<div class="fld"><label>Block (for Block role)</label><select id="u_block"><option value=""></option>' + B.geo.map(g => '<option' + (g[2] === u.block ? ' selected' : '') + '>' + g[2] + '</option>').join('') + '</select></div>' +
+    '</div><div id="uerr"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn sec" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveUserNow()">Save</button></div>');
+}
+function saveUserNow() {
+  const d = {}; ['id', 'name', 'role', 'active', 'dpmu', 'district', 'block'].forEach(k => d[k === 'id' ? 'userId' : k] = $('u_' + k).value);
+  call('saveUser', TOKEN, d).then(m => { closeModal(); toast(m, 6000); viewUsers(); }).catch(e => $('uerr').innerHTML = errBox([e.message]));
+}
+
+/* ======================= TARGETS (admin) ======================= */
+function viewTargets() {
+  call('getTargets', TOKEN).then(t => {
+    $('main').innerHTML = '<h2>PG formation targets</h2><div class="card"><p class="small muted">Block-wise targets (New Revised Target) used on the dashboard.</p><div class="tbl"><table><tr><th>Block</th><th class="n">Agri/Horti</th><th class="n">Fishery</th><th class="n">Livestock</th><th class="n">Total</th></tr>' +
+      t.map((r, i) => '<tr><td>' + esc(r[0]) + '</td>' + [1, 2, 3].map(j => '<td class="n"><input type="number" min="0" style="width:90px" id="t_' + i + '_' + j + '" value="' + r[j] + '"></td>').join('') + '<td class="n">' + (r[1] + r[2] + r[3]) + '</td></tr>').join('') +
+      '</table></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="saveTg(' + t.length + ')">Save targets</button></div></div>';
+    window._tg = t;
+  });
+}
+function saveTg(n) { const rows = window._tg.map((r, i) => [r[0], $('t_' + i + '_1').value, $('t_' + i + '_2').value, $('t_' + i + '_3').value]); call('saveTargets', TOKEN, rows).then(m => { toast(m); viewTargets(); }); }
+
+/* ======================= boot ======================= */
+document.addEventListener('click', () => { const l = document.getElementById('sheetList'); if (l) l.classList.add('hide'); });
+document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal' && !(B && B.user.mustChange)) closeModal(); });
+// opened from the TRESP MIS Main Dashboard: …/exec?sso=…  -> logged in straight away
+(function () {
+  const go = () => { if (TOKEN) start(); else showLoginPage(); };
+  try {
+    google.script.url.getLocation(loc => {
+      const t = loc && loc.parameter && loc.parameter.sso;
+      const p = (loc && loc.parameter) || {};
+      const hub = String(p.hub || '');   // the Main Dashboard that sent us here: its ⌂ button goes back to it
+      if (/^https:\/\/script\.google\.com\/[^\s"'<>]+\/exec$/.test(hub) || /^https:\/\/[a-z0-9-]+\.github\.io\/[^\s"'<>]*$/i.test(hub)) window.HUB_BACK = hub;
+      else if (window.GH_MODE) window.HUB_BACK = new URL('./', location.href).href;   // GitHub copy: the Main Dashboard is index.html in the same place   // the Main Dashboard on Google or on GitHub Pages
+      // no single-login ticket and no saved staff login -> open view (read-only, no password); ?login=1 shows the login page instead
+      if (!t && !TOKEN && !p.login) return openGuest(() => showLoginPage());
+      if (!t && !TOKEN && p.login) { window.OPEN_VIEW_OK = true; $('openViewLink').classList.remove('hide'); return showLoginPage(); }
+      if (!t) return go();
+      google.script.run.withSuccessHandler(r => { TOKEN = r.token; try { sessionStorage.setItem('pgTok', TOKEN); } catch (e) {} start(); })
+        .withFailureHandler(e => { go(); if (!TOKEN) { $('lerr').textContent = String(e && e.message || e).replace(/^Error:\s*/, ''); $('lerr').classList.remove('hide'); } }).ssoLogin(t);
+    });
+  } catch (e) { go(); }
+})();
+</script>
+</body>
+</html>
