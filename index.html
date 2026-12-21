@@ -3,10 +3,11 @@
 <head>
 <script>
 /* ===== TRESP MIS Main Dashboard – GitHub Pages copy =====
-   Paste the Main Dashboard's Google web-app link (ends in /exec) between the quotes below.
+   HUB_API = the Main Dashboard's Google web-app link (ends in /exec). PG_PAGE = the PG Database page in this repository.
    The figures still come from Google; this page only shows them. No keys or passwords go here. */
 window.HUB_API = 'https://script.google.com/macros/s/AKfycbz3IHzZzN0-LBem_uQdL05xsCpX9kwgmKM-jkWS2kpEdzeoaAFQRJRbG_Xdran9b8y-/exec';
-if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(window.HUB_API)) document.addEventListener('DOMContentLoaded', function () { document.body.innerHTML = '<p style="font:16px sans-serif;padding:40px">Setup needed: open index.html on GitHub and paste the Main Dashboard\'s /exec link into the HUB_API line at the top.</p>'; });
+window.PG_PAGE = 'pg.html';
+if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(window.HUB_API)) document.addEventListener('DOMContentLoaded', function () { document.body.innerHTML = '<p style="font:16px sans-serif;padding:40px">Setup needed: paste the Main Dashboard\'s /exec link into the HUB_API line at the top of index.html.</p>'; });
 </script>
 <base target="_top">
 <meta charset="utf-8">
@@ -315,6 +316,7 @@ function draw() {
 }
 // The PG Database replaces this page with the full PG app in open view (no login, read-only); its ⌂ Main dashboard button comes back here
 function pgOpenUrl() {
+  if (window.HUB_API && window.PG_PAGE) return new URL(window.PG_PAGE, location.href).href + '?hub=' + encodeURIComponent(location.href.split('#')[0]);   // GitHub copy: open the PG page next to this one
   const t = tileOf('pg'); if (!t || !t.appUrl) return '';
   return t.appUrl + (t.appUrl.indexOf('?') >= 0 ? '&' : '?') + 'guest=1' + ((window.HUB_API ? location.href.split('#')[0] : D.selfUrl) ? '&hub=' + encodeURIComponent(window.HUB_API ? location.href.split('#')[0] : D.selfUrl) : '');
 }
