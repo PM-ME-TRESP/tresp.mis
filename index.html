@@ -59,6 +59,8 @@ h2{margin:0 0 4px;font-size:21px;color:#29226e} h3{margin:0 0 8px;font-size:16px
 .card .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .card .hd h3{margin:0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px} .grid2>.card{margin-bottom:0}
+.vtog{display:inline-flex;background:#eef0fb;border-radius:12px;padding:4px;gap:4px;margin:0 0 14px}.vtog a{padding:8px 16px;border-radius:9px;font-weight:600;cursor:pointer;color:#3b3f8f;text-decoration:none}.vtog a.on{background:#fff;color:#1e1b4b;box-shadow:0 1px 4px rgba(30,27,75,.15)}
+.sysframe{width:100%;height:calc(100vh - 150px);min-height:620px;border:1px solid #e3e5f3;border-radius:14px;background:#fff;display:block}
 span.pill.warn{background:#fff4e0;color:#9a5b00}
 table.prog tr.grp td{background:#f1f0fd;color:#312e81;font-size:13px}
 .note{background:#fff7e6;border:1px solid #f7d28e;border-left:5px solid #f59e0b;border-radius:10px;padding:10px 13px;margin:10px 0;font-size:13px}
@@ -163,6 +165,7 @@ footer{text-align:center;padding:10px 22px 34px;color:#7a77a0}
 </header>
 <nav class="tabs"><div class="in" id="tabs"></div><div class="in fbar" id="fbar"></div></nav>
 <main id="main"><p class="muted">Loading the latest figures…</p></main>
+<div id="frames" style="max-width:1320px;margin:-30px auto 30px;padding:0 22px"></div>
 <footer>Read-only view of totals. To enter or change data, use <b>Open app</b> – each app asks for its own login.</footer>
 <script>
 /* ======================= TRESP MIS – open Main Dashboard ======================= */
@@ -282,6 +285,7 @@ function fsel(label, val, opts, on, all) {
 function setF(sys, k, v) { FL[sys][k] = v; if (sys === 'pg') applyPG(); draw(); }
 function clearF() { DIST = ''; BLK = ''; Object.keys(FL).forEach(k => FL[k] = {}); applyPG(); draw(); }
 function filterBar() {
+  if (['pg', 'cmtc', 'vgf'].indexOf(TAB) >= 0 && SYSV[TAB] === 'full' && sysUrl(TAB)) return '';
   let h = fsel('District', DIST, DISTS, "DIST=this.value;BLK='';draw()", 'All Tripura');
   if (DIST) h += fsel('Block', BLK, blocksOf(DIST), 'BLK=this.value;draw()', 'All blocks');
   const pgT = ['pg', 'insights', 'home'].indexOf(TAB) >= 0 || (TAB === 'analyse' && AN.ds === 'pg');
@@ -309,10 +313,11 @@ function draw() {
   $('tabs').innerHTML = tabsList().map(t => '<a class="' + (TAB === t[0] ? 'on' : '') + '" onclick="go(\'' + t[0] + '\')">' + esc(t[1]) + '</a>').join('');
   $('fbar').innerHTML = filterBar();
   TBL = {};
-  const f = { home: vHome, insights: vInsights, progress: vProgress, compare: vCompare, analyse: vAnalyse, pg: vPG, cmtc: vCMTC, vgf: vVGF, fin: vFin, csp: vCSP }[TAB] || (() => vOther(TAB));
+  const f = { home: vHome, insights: vInsights, progress: vProgress, compare: vCompare, analyse: vAnalyse, pg: () => sysView('pg', vPG), cmtc: () => sysView('cmtc', vCMTC), vgf: () => sysView('vgf', vVGF), fin: vFin, csp: vCSP }[TAB] || (() => vOther(TAB));
   let h = '';
   try { h = f(); } catch (e) { h = '<div class="note err">Could not draw this page: ' + esc(e.message) + '</div>'; console.error(e); }
   $('main').innerHTML = h;
+  showFrame();
 }
 // The PG Database replaces this page with the full PG app in open view (no login, read-only); its ⌂ Main dashboard button comes back here
 function pgOpenUrl() {
@@ -320,9 +325,36 @@ function pgOpenUrl() {
   const t = tileOf('pg'); if (!t || !t.appUrl) return '';
   return t.appUrl + (t.appUrl.indexOf('?') >= 0 ? '&' : '?') + 'guest=1' + ((window.HUB_API ? location.href.split('#')[0] : D.selfUrl) ? '&hub=' + encodeURIComponent(window.HUB_API ? location.href.split('#')[0] : D.selfUrl) : '');
 }
-function go(t) {
-  if (t === 'pg' && pgOpenUrl()) { $('loading').style.display = 'block'; window.top.location.href = pgOpenUrl(); return; }
+function go(t, view) {
+  if (view) SYSV[t] = view;
   TAB = t; draw(); scrollTo(0, 0);
+}
+/* ---------- full PG / CMTC / VGF dashboards shown inside this page (each app's own open, read-only view) ---------- */
+const SYSV = { pg: 'sum', cmtc: 'sum', vgf: 'sum' }, SYSN = { pg: 'PG Database', cmtc: 'CMTC MIS', vgf: 'VGF MIS' }, FRAMES = {};
+function sysUrl(k) {
+  const t = tileOf(k); if (!t || !t.appUrl) return '';
+  return t.appUrl + (t.appUrl.indexOf('?') >= 0 ? '&' : '?') + (k === 'pg' ? 'guest=1&embed=1' : 'embed=1');
+}
+function sysView(k, sumFn) {
+  const url = sysUrl(k), full = SYSV[k] === 'full' && url;
+  const tog = '<div class="vtog"><a class="' + (full ? '' : 'on') + '" onclick="go(\'' + k + '\',\'sum\')">📋 Summary</a>' +
+    (url ? '<a class="' + (full ? 'on' : '') + '" onclick="go(\'' + k + '\',\'full\')">📊 Full ' + esc(SYSN[k]) + ' dashboard</a>' : '') + '</div>';
+  if (!full) return tog + sumFn();
+  return tog + '<span class="small muted" style="margin-left:12px">The ' + esc(SYSN[k]) + ' app\'s own dashboard, read-only and live. Its filters are inside it; the filters above do not apply here. ' +
+    '<a href="' + esc(url) + '" target="_blank" rel="noopener">Open it in a new tab ↗</a></span>';
+}
+function showFrame() {
+  const box = $('frames'); if (!box) return;
+  const k = ['pg', 'cmtc', 'vgf'].indexOf(TAB) >= 0 && SYSV[TAB] === 'full' ? TAB : '', url = k ? sysUrl(k) : '';
+  Object.keys(FRAMES).forEach(x => FRAMES[x].style.display = x === k ? 'block' : 'none');
+  if (!k || !url) return;
+  if (!FRAMES[k] || FRAMES[k].dataset.src !== url) {   // loaded once and kept, so switching tabs does not lose your place in it
+    if (FRAMES[k]) FRAMES[k].remove();
+    const f = document.createElement('iframe');
+    f.className = 'sysframe'; f.src = url; f.dataset.src = url; f.title = SYSN[k] + ' dashboard';
+    f.setAttribute('allow', 'clipboard-write'); f.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+    box.appendChild(f); FRAMES[k] = f;
+  }
 }
 function setDist(name) { if (BLK) return; if (DIST) { BLK = place(name); } else { DIST = place(name); } draw(); }
 
@@ -441,7 +473,7 @@ function vHome() {
     const sheet = t.sheetUrl ? '<a class="btn sec" href="' + esc(t.sheetUrl) + '" target="_blank" rel="noopener" title="Opens only for people the sheet is shared with">Open sheet ↗</a>' : '';
     return '<div class="tile" style="--c:' + esc(t.color) + '"><div class="top"><div class="ic">' + esc(t.icon) + '</div><div><h3>' + esc(t.name) + '</h3><div class="d">' + esc(t.description) + '</div></div></div>' +
       '<div class="figs">' + (fh || '<div class="small muted" style="grid-column:1/-1">No figures yet.</div>') + '</div>' +
-      '<div class="act">' + (t.key === 'pg' && pgOpenUrl() ? '<a class="btn" onclick="go(\'pg\')" title="Opens the full PG Database – no login needed. Its ⌂ Main dashboard button brings you back.">📊 Open PG Database</a>' : '<a class="btn sec sm" onclick="go(\'' + t.key + '\')">📊 Details</a>') + open + sheet + (t.edited ? '<span class="when">updated ' + esc(t.edited) + '</span>' : '') + '</div></div>';
+      '<div class="act">' + (t.key === 'pg' && sysUrl('pg') ? '<a class="btn" onclick="go(\'pg\',\'full\')" title="Shows the full PG Database dashboard here – no login needed">📊 Open PG Database</a>' : '<a class="btn sec sm" onclick="go(\'' + t.key + '\')">📊 Details</a>') + open + sheet + (t.edited ? '<span class="when">updated ' + esc(t.edited) + '</span>' : '') + '</div></div>';
   }).join('');
 
   // one table comparing the areas across systems
