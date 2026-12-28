@@ -210,7 +210,7 @@ table.xonly{display:none}
 /* ===== TRESP PG Database – GitHub Pages copy (open view, read only) =====
    Paste the PG Database app's Google web-app link (ends in /exec) between the quotes below.
    The data still comes from Google; this page shows it with bank, CSP and phone details hidden. No keys or passwords go here. */
-window.PG_API = 'https://script.google.com/macros/s/AKfycby78qbaSygePr1OqcA5-wNSOs-py9as_GfRY6HXnwBAPid3rdIb43MCQh9ZDEegFiK-aw/exec';
+window.PG_API = 'PASTE_PG_APP_EXEC_LINK_HERE';
 </script>
 <script>
 /* ===== Running outside Google (GitHub copy, pg.html): talk to the app over its read-only data link ===== */
@@ -279,7 +279,7 @@ function openGuest(onFail) {
     .withFailureHandler(e => { $('openViewLink').classList.add('hide'); if (onFail) onFail(e); }).guestLogin();
 }
 function showLoginPage() { $('bootMsg').classList.add('hide'); $('loginView').classList.remove('hide'); }
-function staffLogin() { if (window.GH_MODE) { window.open(String(window.PG_API) + '?login=1', '_blank'); return; } logoutLocal(); hideForgot(); if (window.OPEN_VIEW_OK) $('openViewLink').classList.remove('hide'); setTimeout(() => $('lu').focus(), 50); }
+function staffLogin() { if (window.EMBED && !window.GH_MODE && B && B.selfUrl) { window.open(B.selfUrl + '?login=1', '_blank'); return; } /* inside the Main Dashboard: log in in a new tab */ if (window.GH_MODE) { window.open(String(window.PG_API) + '?login=1', '_blank'); return; } logoutLocal(); hideForgot(); if (window.OPEN_VIEW_OK) $('openViewLink').classList.remove('hide'); setTimeout(() => $('lu').focus(), 50); }
 function openPwd(forced) {
   modal('<h3 style="margin-top:0">' + (forced ? 'Set your own password' : 'Change password') + '</h3>' +
     (forced ? '<p class="small muted">This is your first login (or your password was reset). Please choose a new password.</p>' : '') +
@@ -303,7 +303,7 @@ function start() {
     const u = b.user;
     $('whoName').textContent = u.name; $('whoRole').textContent = ROLE[u.role] + ' · ' + u.userId;
     $('scopeLbl').textContent = u.role === 'BLOCK' ? u.block + ' Block · ' + u.district : u.role === 'DISTRICT' ? u.district + ' District' : u.role === 'DPMU' ? u.dpmu : 'All Tripura';
-    const hubLink = window.HUB_BACK || b.hubUrl;
+    const hubLink = window.EMBED ? '' : window.HUB_BACK || b.hubUrl;   // shown inside the Main Dashboard: no need to go back to it
     if (hubLink) { $('hubBtn').href = hubLink; $('hubBtn').classList.remove('hide'); }
     if (b.sheets) { $('srcSheet').href = b.sheets.source; $('appSheet').href = b.sheets.app; $('sheetMenu').classList.remove('hide'); } else $('sheetMenu').classList.add('hide');
     $('masterNote').classList.toggle('hide', !b.sheetMaster || u.role === 'GUEST');
@@ -1575,6 +1575,7 @@ document.getElementById('modal').addEventListener('click', e => { if (e.target.i
     google.script.url.getLocation(loc => {
       const t = loc && loc.parameter && loc.parameter.sso;
       const p = (loc && loc.parameter) || {};
+      window.EMBED = !!p.embed;
       const hub = String(p.hub || '');   // the Main Dashboard that sent us here: its ⌂ button goes back to it
       if (/^https:\/\/script\.google\.com\/[^\s"'<>]+\/exec$/.test(hub) || /^https:\/\/[a-z0-9-]+\.github\.io\/[^\s"'<>]*$/i.test(hub)) window.HUB_BACK = hub;
       else if (window.GH_MODE) window.HUB_BACK = new URL('./', location.href).href;   // GitHub copy: the Main Dashboard is index.html in the same place   // the Main Dashboard on Google or on GitHub Pages
